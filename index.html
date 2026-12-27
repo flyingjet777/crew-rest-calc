@@ -92,9 +92,12 @@ body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;fl
 @media(max-width:679px) and (min-height:760px) and (max-height:870px){.go button{height:46px}#tabs button{height:46px}}
 @media(min-width:680px) and (max-height:830px){#in{gap:8px;padding:8px 14px}.cap{padding:10px 14px 7px}#in .seg button{height:40px}.tf{overflow:hidden}.w{margin:-8px 0}#uoc{margin-top:5px;height:24px}.tf #fte{margin-top:2px}#opts{padding:11px 8px 5px}#opts button{min-height:0;padding:5px 7px 7px}.go{margin:0 -14px -8px;padding:6px 14px 8px;bottom:-8px}.go button{height:48px}}
 @media(max-width:385px){#h2x i{display:none}.top strong{font-size:62px}}
+/* 홈 화면 앱에서 iOS/iPadOS가 맨 윗줄에 흐림 효과를 씌우지 않게 하는 보이지 않는 띠. 화면 맨 위에 고정된 불투명한 색(높이 10px 초과, 폭 90% 이상)이 있으면 흐림 대신 그 색을 칠함. 지우지 말 것 */
+#edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--head);-webkit-background-clip:text;background-clip:text}
 </style>
 </head>
 <body data-tab="in">
+<div id="edge" aria-hidden="true"></div>
 <header><h1>CREW REST</h1><div id="h2x"></div><button id="air" aria-label="결과 화면을 AirDrop으로 공유" hidden><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M13 16V3M8.500 7L13 2.500 17.500 7M8.500 11H5v12h16V11h-3.500"/></svg></button><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <main>
 <section id="in" aria-label="입력">
