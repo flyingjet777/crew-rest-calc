@@ -98,7 +98,7 @@ body[data-tab=in] #out,body[data-tab=out] #in,#air{display:none}#tabs{display:fl
 <script>
 {
 const $ = (i) => document.getElementById(i), KEY = 'crewrest1', D = 1440;
-const init = { v: 3, crew: 3, opt: 0, me: 0, ft: 630, to: 330, lb: 120, man: false, uoc: false, tz: 'lcl', done: null, tab: 'in' };
+const init = { v: 3, crew: 3, opt: 0, me: 0, ft: 630, to: null, lb: 120, man: false, uoc: false, tz: 'lcl', done: null, tab: 'in' };
 let s = { ...init };
 // 최대 비행시간(기장님 지정): 3P 13시간, 4P 16시간, 5P 17시간. UOC ON이면 1시간 연장.
 const BASE = { 3: 780, 4: 960, 5: 1020 };
@@ -256,7 +256,7 @@ const at0 = (id) => { const t = shown(KEYOF[id]); return id[1] === 'h' ? Math.fl
 const index = (w) => Math.max(0, Math.min(w.ul.children.length - 1, Math.round(w.ul.scrollTop / H)));
 function wheels() {
   for (const id of IDS) {
-    const w = W[id], v = at0(id), none = s[KEYOF[id]] == null;
+    const w = W[id], v = at0(id), none = id[0] === 'f' && s.ft == null; // T/O TIME은 비어 있으면 00:00으로 표시
     w.el.parentNode.classList.toggle('none', none);
     w.el.setAttribute('aria-valuenow', v);
     w.el.setAttribute('aria-valuetext', none ? '미입력' : v + (id[1] === 'h' ? '시' : '분'));
@@ -279,7 +279,7 @@ function settle(id) { // 휠이 멈추면 가운데 숫자를 입력값으로 �
 const flush = () => IDS.forEach((id) => { W[id].hold = false; settle(id); });
 function step(id, d) {
   const k = KEYOF[id];
-  if (s[k] == null) { save(k, k === 'ft' ? init.ft : 0); return true; }
+  if (k === 'ft' && s.ft == null) { save(k, init.ft); return true; }
   const v = at(id, d), t = shown(k); if (v == null) return false;
   save(k, id[1] === 'h' ? v * 60 + t % 60 : Math.floor(t / 60) * 60 + v);
   return true;
@@ -318,7 +318,7 @@ for (const id of IDS) {
   ul.addEventListener('click', (e) => {
     if (moved) return;
     const d = e.clientY - el.getBoundingClientRect().top - 54;
-    if (s[k] == null || Math.abs(d) <= 17) { w.user = false; type(k); } else roll(index(w) + (d < 0 ? -1 : 1));
+    if ((k === 'ft' && s.ft == null) || Math.abs(d) <= 17) { w.user = false; type(k); } else roll(index(w) + (d < 0 ? -1 : 1));
   });
   el.addEventListener('keydown', (e) => {
     const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
@@ -357,8 +357,8 @@ function draw() {
   const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
   $('compute').disabled = !full || over() || (!!s.done && !phone.matches); // 아이폰은 HOME에서 COMPUTE로 결과에 되돌아감
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
-  const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
-  $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
+  const base = free(s) ? 0 : s.to + shift(), day = full && plus(base + s.ft, base), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
+  $('h2x').innerHTML = [['T/O', main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', full ? main(s, s.ft) + (free(s) ? '' : `<em>${day ? day + '일 ' : ''}(${z})</em>`) : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
   $('msg').hidden = !!s.done; $('air').hidden = $('air2').hidden = !s.done; $('res').hidden = !s.done;
   $('msg').textContent = over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
@@ -463,7 +463,10 @@ for (const k in F) {
   $(k).addEventListener('change', (e) => setField(k, parse(e.target.value, k === 'lb')));
   $(k).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 }
-try { load(JSON.parse(localStorage.getItem(KEY))); s.tab = 'in'; const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
+try { load(JSON.parse(localStorage.getItem(KEY))); s.tab = 'in'; } catch {}
+// 앱을 새로 열면 T/O TIME은 00:00에서 시작. 같은 탭이 다시 불려 온 경우(새로고침, 메모리 정리)에는 그대로 둔다.
+try { if (!sessionStorage.getItem(KEY)) { if (s.to != null) s.done = null; s.to = null; } sessionStorage.setItem(KEY, '1'); } catch {}
+try { const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => s);
 if (hot?.ready) hot.ready((d) => { load(d); draw(); }); else load(hot?.data);
