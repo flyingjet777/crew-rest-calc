@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Crew rest 계산기</title>
-<meta name="claude:search" content="비행 중 조종사 휴식시간 계산기. 비행시간, 이륙시각, 3P 또는 4P 교대 패턴을 입력하고 COMPUTE를 누르면 크루별 휴식과 교대 시각을 UTC와 KST로 보여 준다. 왼쪽 입력, 오른쪽 결과의 EFB 스타일 화면. Crew rest calculator, in-flight rest planner.">
+<meta name="claude:search" content="비행 중 조종사 휴식시간 계산기. 비행시간, 이륙시각, 3P 또는 4P 교대 패턴을 입력하고 COMPUTE를 누르면 크루별 휴식과 교대 시각을 선택한 기준(현지 시각 또는 UTC)으로 보여 준다. 왼쪽 입력, 오른쪽 결과의 EFB 스타일 화면. Crew rest calculator, in-flight rest planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
@@ -28,13 +28,17 @@ main{flex:1;min-height:0;display:flex}
 .val{position:relative;width:68px}.val input{width:100%;height:44px;text-align:center;font-size:23px;font-weight:700;border-radius:4px}
 .val i{display:none;position:absolute;left:20px;top:8px;width:28px;height:28px;border-radius:50%;background:#f5a623;pointer-events:none;place-items:center}
 .val input:placeholder-shown:not(:focus)+i{display:grid}
-.seg{display:flex}.seg button{flex:1;height:50px;font-size:19px;font-weight:700;line-height:1.15}
+.seg{display:flex}.seg button{flex:1;height:46px;font-size:19px;font-weight:700;line-height:1.15}
 .seg small{display:block;font-size:13px;font-weight:500}
 [aria-pressed=true]{background:var(--sel)!important;color:var(--selink)!important}
 #my,#opts{border-top:1px solid var(--line)}#seat p{margin:0;padding:14px;font-size:15px;color:#d3d8dc}#opts{display:flex;gap:6px;padding:8px}.cap{padding:10px 14px 4px;font-size:15px;color:#d3d8dc}#f2{border-top:1px solid var(--line)}.tf{display:flex;align-items:center;padding-left:14px;font-size:18px;font-weight:600}.tf>span{flex:1}.tf small{display:block;font-size:14px;color:#ffc14d}
 .wh{position:relative;display:flex;align-items:center;padding-right:10px;font-size:26px;font-weight:700}
-.w{width:66px;height:102px;overflow:hidden;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;border-radius:6px}.w div{margin-top:-34px}.w span{display:block;height:34px;line-height:34px;font-size:18px;color:#a3abb2}.w span:nth-child(3){font-size:26px;color:#fff;background:#454c53}
-.wh i,.wh input{position:absolute;left:0;right:10px;top:34px;height:34px;background:#454c53;border-radius:4px}
+.w{position:relative;width:66px;height:108px;overflow:hidden;cursor:grab;border-radius:8px;background:linear-gradient(#0e1113,#30373d 24%,#566069 50%,#30373d 76%,#0e1113);box-shadow:inset 0 0 0 1px #15181b}
+.w::before{content:"";position:absolute;inset:37px 0;border:solid #ffe14d;border-width:1px 0;opacity:.75}
+.w ul{position:relative;height:100%;margin:0;padding:37px 0;list-style:none;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none}.w ul::-webkit-scrollbar{display:none}
+.w li{height:34px;scroll-snap-align:center;text-align:center;line-height:34px}.w li span{display:block;color:#fff;backface-visibility:hidden}
+.w+b{width:12px;text-align:center}
+.wh i,.wh input{position:absolute;left:0;right:10px;top:37px;height:34px;background:#454c53;border-radius:4px}
 .wh i{display:none;pointer-events:none;place-items:center}.wh i svg{box-sizing:content-box;padding:6px;border-radius:50%;background:#f5a623}.wh.none i{display:grid}.wh.none .w{opacity:.25}
 .wh input{width:calc(100% - 10px);text-align:center;color:#1f252a;background:#ffe14d}
 #f3{margin-top:auto}#tz{border-top:1px solid var(--line)}#zone{color:#d3d8dc;font-weight:500;white-space:pre-line}
@@ -74,10 +78,10 @@ body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;fl
 <header><h1>CREW REST</h1><span id="h1x"></span><span id="h2x"></span><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <main>
 <section id="in" aria-label="입력">
-<div class="card tf"><span>FLT TIME<small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><div></div></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><div></div></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
-<div class="card"><div class="cap">근무 패턴</div><div class="seg" id="crew"></div><div class="cap" id="my">My Duty</div><div class="seg" id="seat"></div><div id="opts"></div></div>
+<div class="card tf"><span>FLT TIME<small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><ul></ul></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
+<div class="card"><div class="cap">DUTY TYPE</div><div class="seg" id="crew"></div><div class="cap" id="my">DUTY CODE</div><div class="seg" id="seat"></div><div id="opts"></div></div>
 <div class="card"><div class="cap">착륙 전 교대</div><div class="seg" id="ld"></div><div id="f2"></div></div>
-<div class="card" id="f3"><div class="tf"><span>T/O TIME<small id="toe"></small><small id="zone"></small></span><div class="wh"><div class="w" id="th" role="spinbutton" tabindex="0" aria-label="이륙시각, 시"><div></div></div><b>:</b><div class="w" id="tm" role="spinbutton" tabindex="0" aria-label="이륙시각, 분"><div></div></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="to" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="이륙시각 4자리 입력" hidden></div></div><div class="seg" id="tz"><button data-z="lcl">LCL</button><button data-z="utc">UTC</button><button data-z="now">NOW</button></div></div>
+<div class="card" id="f3"><div class="tf"><span>T/O TIME<small id="toe"></small><small id="zone"></small></span><div class="wh"><div class="w" id="th" role="spinbutton" tabindex="0" aria-label="이륙시각, 시"><ul></ul></div><b>:</b><div class="w" id="tm" role="spinbutton" tabindex="0" aria-label="이륙시각, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="to" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="이륙시각 4자리 입력" hidden></div></div><div class="seg" id="tz"><button data-z="lcl">LCL</button><button data-z="utc">UTC</button><button data-z="now">NOW</button></div></div>
 <div class="go"><button id="clear">CLEAR</button><button id="compute">COMPUTE</button></div>
 </section>
 <section id="out" aria-label="결과"><div id="msg" role="status"></div><div id="res"></div></section>
@@ -106,7 +110,7 @@ const load = (o) => {
 const r5 = (x) => Math.round(x / 5) * 5;
 const hm = (m, pad) => String(Math.floor(m / 60)).padStart(pad ? 2 : 1, '0') + ':' + String(m % 60).padStart(2, '0');
 const clock = (t) => hm(((t % D) + D) % D, true);
-// 전날/다음 날 표시는 이륙일(UTC 또는 KST) 기준
+// 전날/다음 날 표시는 이륙일(각 시간대) 기준
 const plus = (t, base) => { const d = Math.floor(t / D) - Math.floor(base / D); return d > 0 ? '+' + d : ''; };
 
 // 회사 권장 교대표 5개와 기장님이 지정한 3P 2안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
@@ -123,11 +127,11 @@ function plan({ crew, opt, ft, lb }) {
       [[[q1, q3]], c2, [[a, q1], [q3, b]]], // 3안 = 회사 1안
       [[[a, q1], [q3, b]], c2, [[q1, q3]]] // 4안 = 회사 2안
     ][opt].map((rests, i) => ({ id: ['P1', 'P2', 'F'][i], rests }));
-  } else {
+  } else { // 4P: P1 = 회사 표의 TL(T/O, L/D 담당 조), P2 = CR(교대 조)
     const m = Math.max(0, Math.min(c, ft / 2 - tb - lb)), p = r5(a + (c - m) / 2), q = r5(p + m), two = opt === 1 && q > p;
     rows = [
-      { id: 'TL', rests: two ? [[a, p], [q, b]] : [[a, b]] },
-      { id: 'CR', rests: two ? [[0, a], [p, q], [b, ft]] : [[0, a], [b, ft]] }
+      { id: 'P1', rests: two ? [[a, p], [q, b]] : [[a, b]] },
+      { id: 'P2', rests: two ? [[0, a], [p, q], [b, ft]] : [[0, a], [b, ft]] }
     ];
   }
   for (const w of rows) {
@@ -139,7 +143,6 @@ function plan({ crew, opt, ft, lb }) {
   }
   return { tb, lb, a, b, rows };
 }
-const SEATS = { TL: '이착륙 조', CR: '교대 조' };
 const setName = (o) => ({ 3: '3P ', 4: '4P ', 5: '5P ' })[o.crew] + (o.opt + 1) + '안';
 
 const F = { lb: ['f2', '착륙 전', 'h:min', 15] };
@@ -158,7 +161,7 @@ function setField(k, v) {
   edit({ ft: v, lb: Math.min(s.lb, v - 90) });
 }
 // 시각 휠. s.to는 항상 UTC로 보관하고, LCL 표시는 기기 시간대로 환산한다.
-const H = 34, drag = { fh: 0, fm: 0, th: 0, tm: 0 }, KEYOF = { fh: 'ft', fm: 'ft', th: 'to', tm: 'to' };
+const H = 34, IDS = ['fh', 'fm', 'th', 'tm'], KEYOF = { fh: 'ft', fm: 'ft', th: 'to', tm: 'to' };
 const off = () => -new Date().getTimezoneOffset(), shift = () => (s.tz === 'lcl' ? off() : 0);
 const nowUtc = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const shown = (k) => (k === 'ft' ? s.ft ?? 630 : ((s.to ?? 330) + shift() + D) % D);
@@ -171,17 +174,50 @@ function at(id, d) {
   const k = Math.floor(m / 5) * 5; // 직접 입력한 1분 단위 값에서 밀면 가까운 5분 단위로
   return d === 0 ? m : (k + 5 * (d < 0 && m % 5 ? d + 1 : d) + 60) % 60;
 }
-function wheels() {
-  for (const id in drag) {
-    const w = $(id), box = w.firstElementChild, none = s[KEYOF[id]] == null;
-    w.parentNode.classList.toggle('none', none);
-    if (!box.firstChild) box.innerHTML = '<span></span>'.repeat(5); // 누르는 중에 요소가 바뀌면 탭이 사라지므로 글자만 교체
-    [...box.children].forEach((e, i) => { const v = at(id, i - 2); e.textContent = v == null ? '' : String(v).padStart(2, '0'); });
-    box.style.transform = `translateY(${drag[id]}px)`;
-    w.setAttribute('aria-valuenow', at(id, 0));
-    w.setAttribute('aria-valuetext', none ? '미입력' : at(id, 0) + (id[1] === 'h' ? '시' : '분'));
+const range = (n, k = 1, a = 0) => Array.from({ length: n }, (_, i) => a + i * k);
+// 휠: 브라우저 고유 스크롤을 쓰므로 손가락, 트랙패드, 마우스 휠의 관성이 그대로 적용된다.
+const W = {};
+const COPY = { fh: 1, fm: 25, th: 11, tm: 7 }; // 분과 시각은 끝없이 돌도록 목록을 반복
+function items(id) {
+  if (id === 'fh') return range(17, 1, 4);
+  if (id === 'th') return range(24);
+  if (id === 'tm') return range(60);
+  const m = shown('ft') % 60, a = range(12, 5); // 직접 입력한 1분 단위 값도 휠에 보이도록 끼워 넣음
+  return m % 5 ? [...a, m].sort((x, y) => x - y) : a;
+}
+function curve(w) { // 원통처럼 보이도록 보이는 숫자만 기울임
+  const top = w.ul.scrollTop, c = Math.round(top / H), R = 52;
+  for (let i = Math.max(0, c - 4); i <= Math.min(w.ul.children.length - 1, c + 4); i++) {
+    const d = i * H - top, a = Math.max(-1.5, Math.min(1.5, d / R)), e = w.ul.children[i].firstChild;
+    e.style.transform = `perspective(260px) translateY(${(R * Math.sin(a) - d).toFixed(1)}px) rotateX(${(-a * 57.3).toFixed(1)}deg)`;
+    e.style.opacity = Math.max(0, Math.cos(a) ** 1.6).toFixed(2);
   }
 }
+const at0 = (id) => { const t = shown(KEYOF[id]); return id[1] === 'h' ? Math.floor(t / 60) : t % 60; };
+const index = (w) => Math.max(0, Math.min(w.ul.children.length - 1, Math.round(w.ul.scrollTop / H)));
+function wheels() {
+  for (const id of IDS) {
+    const w = W[id], v = at0(id), none = s[KEYOF[id]] == null;
+    w.el.parentNode.classList.toggle('none', none);
+    w.el.setAttribute('aria-valuenow', v);
+    w.el.setAttribute('aria-valuetext', none ? '미입력' : v + (id[1] === 'h' ? '시' : '분'));
+    if (w.user || !w.ul.clientHeight) continue; // 돌리는 중이거나 화면에 없으면 건드리지 않음
+    const l = items(id), sig = l.join();
+    if (sig !== w.sig) { w.sig = sig; w.list = l; w.ul.innerHTML = range(COPY[id]).map(() => l.map((x) => `<li><span>${String(x).padStart(2, '0')}</span></li>`).join('')).join(''); }
+    const to = (Math.floor(COPY[id] / 2) * l.length + l.indexOf(v)) * H;
+    if (Math.abs(w.ul.scrollTop - to) > 0.5) w.ul.scrollTop = to;
+    curve(w);
+  }
+}
+function settle(id) { // 휠이 멈추면 가운데 숫자를 입력값으로 확정
+  const w = W[id]; clearTimeout(w.t);
+  if (!w.user || w.hold) return;
+  const v = w.list[index(w) % w.list.length], k = KEYOF[id], t = shown(k);
+  w.user = false;
+  const n = id[1] === 'h' ? v * 60 + t % 60 : Math.floor(t / 60) * 60 + v;
+  if (s[k] == null || n !== t) save(k, n); else wheels();
+}
+const flush = () => IDS.forEach((id) => { W[id].hold = false; settle(id); });
 function step(id, d) {
   const k = KEYOF[id];
   if (s[k] == null) { setField(k, k === 'ft' ? init.ft : nowUtc()); return true; }
@@ -190,28 +226,36 @@ function step(id, d) {
   return true;
 }
 function type(k, first = '') { const i = $(k); i.hidden = false; i.value = first || (s[k] == null ? '' : hm(shown(k), true).replace(':', '')); i.focus(); if (!first) i.select(); }
-for (const id in drag) {
-  const w = $(id), k = KEYOF[id]; let y = null, moved = false, acc = 0;
-  w.addEventListener('pointerdown', (e) => { if (e.button) return; y = e.clientY; moved = false; w.setPointerCapture(e.pointerId); });
-  w.addEventListener('pointermove', (e) => {
-    if (y == null) return;
-    let d = e.clientY - y; if (Math.abs(d) > 5) moved = true; if (!moved) return;
-    while (Math.abs(d) > H / 2 + 1) { const dir = d < 0 ? 1 : -1; if (!step(id, dir)) { d = 0; y = e.clientY; break; } y -= dir * H; d = e.clientY - y; }
-    drag[id] = d; wheels();
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+for (const id of IDS) {
+  const el = $(id), ul = el.firstElementChild, k = KEYOF[id], w = W[id] = { el, ul, list: [], sig: '', user: false, hold: false, t: 0 };
+  let y = null, moved = false;
+  const later = () => { clearTimeout(w.t); w.t = setTimeout(() => settle(id), 140); };
+  const roll = (i) => { w.user = true; ul.scrollTo({ top: i * H, behavior: calm.matches ? 'auto' : 'smooth' }); later(); };
+  ul.addEventListener('scroll', () => { curve(w); if (w.user) later(); }, { passive: true });
+  ul.addEventListener('wheel', () => { w.user = true; later(); }, { passive: true });
+  ul.addEventListener('touchstart', () => { w.user = w.hold = true; }, { passive: true });
+  for (const n of ['touchend', 'touchcancel']) ul.addEventListener(n, () => { w.hold = false; later(); });
+  // 마우스는 끌어서 돌리기
+  ul.addEventListener('pointerdown', (e) => { moved = false; if (e.pointerType !== 'mouse' || e.button) return; y = e.clientY; ul.setPointerCapture(e.pointerId); });
+  ul.addEventListener('pointermove', (e) => {
+    if (y == null || (!moved && Math.abs(e.clientY - y) < 5)) return;
+    if (!moved) { moved = w.user = w.hold = true; ul.style.scrollSnapType = 'none'; }
+    ul.scrollTop -= e.clientY - y; y = e.clientY;
   });
-  const end = () => { if (y == null) return; y = null; drag[id] = 0; wheels(); };
-  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
-  w.addEventListener('click', (e) => {
+  const end = () => { if (y == null) return; y = null; if (!moved) return; w.hold = false; const i = index(w); ul.scrollTop = i * H; ul.style.scrollSnapType = ''; later(); };
+  ul.addEventListener('pointerup', end); ul.addEventListener('pointercancel', end);
+  ul.addEventListener('click', (e) => {
     if (moved) return;
-    const p = e.clientY - w.getBoundingClientRect().top;
-    if (s[k] == null || (p >= H && p <= 2 * H)) type(k); else step(id, p < H ? -1 : 1);
+    const d = e.clientY - el.getBoundingClientRect().top - 54;
+    if (s[k] == null || Math.abs(d) <= 17) { w.user = false; type(k); } else roll(index(w) + (d < 0 ? -1 : 1));
   });
-  w.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) >= 40) { step(id, Math.sign(acc)); acc = 0; } }, { passive: false });
-  w.addEventListener('keydown', (e) => {
+  el.addEventListener('keydown', (e) => {
     const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
     if (d) { e.preventDefault(); step(id, d); } else if (/^\d$/.test(e.key)) { e.preventDefault(); type(k, e.key); } else if (e.key === 'Enter') { e.preventDefault(); type(k); }
   });
 }
+addEventListener('resize', wheels);
 for (const k of ['ft', 'to']) {
   const i = $(k), err = $(k + 'e');
   const take = () => { const v = parse(i.value), good = v != null && (k === 'to' || (v >= 240 && v <= 1255)); err.textContent = good || !i.value ? '' : k === 'to' ? '00:00–23:59' : '4:00–20:55'; if (good) { i.hidden = true; save(k, v); } return good; };
@@ -219,30 +263,31 @@ for (const k of ['ft', 'to']) {
   i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !take()) i.select(); if (e.key === 'Escape') { err.textContent = ''; i.hidden = true; } });
   i.addEventListener('blur', () => { if (!i.hidden) { take(); err.textContent = ''; i.hidden = true; } });
 }
+// 기기 시간대의 대표 공항 코드. 목록에 없으면 LCL로 표시
+const APT = Object.fromEntries('Asia/Seoul ICN,Asia/Tokyo NRT,Asia/Shanghai PVG,Asia/Hong_Kong HKG,Asia/Taipei TPE,Asia/Manila MNL,Asia/Singapore SIN,Asia/Kuala_Lumpur KUL,Asia/Bangkok BKK,Asia/Ho_Chi_Minh SGN,Asia/Saigon SGN,Asia/Jakarta CGK,Asia/Kolkata DEL,Asia/Calcutta DEL,Asia/Dubai DXB,Asia/Tashkent TAS,Asia/Almaty ALA,Asia/Ulaanbaatar UBN,Australia/Sydney SYD,Australia/Melbourne MEL,Australia/Brisbane BNE,Australia/Perth PER,Pacific/Auckland AKL,Pacific/Honolulu HNL,Pacific/Guam GUM,America/Los_Angeles LAX,America/Vancouver YVR,America/Denver DEN,America/Chicago ORD,America/New_York JFK,America/Toronto YYZ,America/Anchorage ANC,Europe/London LHR,Europe/Paris CDG,Europe/Berlin FRA,Europe/Rome FCO,Europe/Madrid MAD,Europe/Amsterdam AMS,Europe/Zurich ZRH,Europe/Vienna VIE,Europe/Prague PRG,Europe/Istanbul IST'.split(',').map((x) => x.split(' ')));
+const apt = () => { try { return APT[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'LCL'; } catch { return 'LCL'; } };
+const gmt = () => { const o = off(), a = Math.abs(o); return `(${o < 0 ? '−' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''})`; };
 function zone() {
-  const o = off(), a = Math.abs(o), z = 'UTC' + (o < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '');
-  let n = ''; try { n = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' '); } catch {}
-  const other = s.to == null ? '' : s.tz === 'lcl' ? '\n= ' + clock(s.to) + 'Z' : '\n= LCL ' + clock(s.to + o);
-  $('zone').textContent = `${n} ${z}${other}`;
+  $('zone').textContent = s.tz === 'utc' ? 'UTC' : apt() + ' ' + gmt();
   document.querySelectorAll('#tz button').forEach((b) => { if (b.dataset.z !== 'now') b.setAttribute('aria-pressed', b.dataset.z === s.tz); });
 }
 function draw() {
   const known = has(s), P = known && plan({ ...s, ft: s.ft ?? 630 }), ft = s.ft ?? 630, pc = (x) => (x / ft * 100).toFixed(3);
-  wheels();
   zone();
   $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
-  $('ld').innerHTML = [[120, '2시간 전'], [90, '1시간 반 전'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
+  $('ld').innerHTML = [[120, '~ 2:00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
   $('opts').innerHTML = [0, 1, 2, 3].map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
-  $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['TL', 'CR']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}${SEATS[n] ? `<small>${SEATS[n]}</small>` : ''}</button>`).join('');
+  $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['P1', 'P2']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
   const full = s.ft != null && s.to != null;
   $('compute').disabled = !full || !known || !!s.done;
   $('h1x').textContent = setName(s);
-  $('h2x').textContent = full ? clock(s.to) + 'Z · ' + hm(s.ft) : '--:--';
+  $('h2x').textContent = full ? clock(s.to + shift()) + unit(isL()) + ' · ' + hm(s.ft) : '--:--';
   $('msg').hidden = !!s.done; $('res').hidden = !s.done;
   $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : full ? '입력을 확인하고 COMPUTE를 눌러 주십시오' : '모든 항목을 입력해야 계산할 수 있습니다';
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
+  wheels();
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === s.tab));
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
 }
@@ -251,28 +296,33 @@ function events(o, P) {
   const who = (t, n) => P.rows.filter((w) => w.rests.some((x) => x[n] === t)).map((w) => w.id).join(' ');
   return cuts.map((t) => ({ t, inn: who(t, 1), out: who(t, 0) }));
 }
-const utc = (o, t) => clock(o.to + t);
-const kst = (o, t) => clock(o.to + t + 540) + (plus(o.to + t + 540, o.to + 540) && ' ' + plus(o.to + t + 540, o.to + 540) + '일');
+// 결과 시각: 왼쪽에서 고른 기준(LCL 또는 UTC)을 크게, 나머지를 작게 표시
+const inZone = (o, t, lcl, u = '') => { const b = o.to + (lcl ? off() : 0); return clock(b + t) + u + (plus(b + t, b) && ' ' + plus(b + t, b) + '일'); };
+const main = (o, t) => clock(o.to + shift() + t);
+const isL = () => s.tz === 'lcl';
+const unit = (l) => (l ? ' ' + apt() : 'Z');
+const span2 = (o, x) => `${inZone(o, x[0], !isL())}–${inZone(o, x[1], !isL(), unit(!isL()))}`;
 function result(o) {
   const P = plan(o), M = P.rows[s.me], pc = (x) => (x / o.ft * 100).toFixed(3), ev = events(o, P);
   const sums = P.rows.map((w) => w.sum), diff = Math.max(...sums) - Math.min(...sums);
   let last = 0, low = false;
   const tm = [[0, 0], ...ev.map((e) => { const l = e.t / o.ft * 100; low = !low && l - last < 14; last = l; return [e.t, low ? 18 : 0]; }), [o.ft, !low && 100 - last < 14 ? 18 : 0]];
-  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계<strong>${hm(M.sum)}</strong></p><div class="win">${M.rests.map((x) => `<b>${utc(o, x[0])}–${utc(o, x[1])}Z</b><span>${kst(o, x[0])}–${kst(o, x[1])} KST</span>`).join('')}</div></div>
+  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계<strong>${hm(M.sum)}</strong></p><div class="win">${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${unit(isL())}</b><span>${span2(o, x)}</span>`).join('')}</div></div>
 <div class="chart"><div class="ph"><span style="width:${pc(P.a)}%">T/O</span><span style="width:${pc(P.b - P.a)}%">CRZ</span><span style="width:${pc(o.ft - P.b)}%">L/D</span></div>
-${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}<b>${hm(x[1] - x[0])}</b></span>`).join('')}</div></div>`).join('')}
-<div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${utc(o, t)}</span>`).join('')}</div></div>
-<table><thead><tr><th scope="col">CREW</th><th scope="col">REST UTC</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => utc(o, x[0]) + '–' + utc(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
+${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}${(x[1] - x[0]) / o.ft < 0.065 ? '' : `<b${(x[1] - x[0]) / o.ft < 0.11 ? ' style="font-size:13px"' : ''}>${hm(x[1] - x[0])}</b>`}</span>`).join('')}</div></div>`).join('')}
+<div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${main(o, t)}</span>`).join('')}</div></div>
+<table><thead><tr><th scope="col">CREW</th><th scope="col">REST ${isL() ? apt() : 'UTC'}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
-<div><h2>교대 시각</h2><div id="ev">${ev.map((e) => `<div><b>${utc(o, e.t)}Z</b><small>${kst(o, e.t)} KST</small><em>${e.inn} 투입 · ${e.out} 휴식</em></div>`).join('')}<div><b>${utc(o, o.ft)}Z</b><small>${kst(o, o.ft)} KST</small><em>착륙</em></div></div></div>
+<div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${unit(isL())}</b><small>${inZone(o, e.t, !isL(), unit(!isL()))}</small><em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식'}</em></div>`).join('')}</div></div>
 <button id="copy">결과 복사</button>
 <footer>교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
-const text = (o) => { const P = plan(o); return [`CREW REST ${setName(o)}`, `T/O ${clock(o.to)}Z, FLT ${hm(o.ft)}, L/D ${utc(o, o.ft)}Z`, ...P.rows.map((w) => `${w.id} ${hm(w.sum)}: ` + w.rests.map((x) => `${utc(o, x[0])}-${utc(o, x[1])}Z`).join(', ')), ...events(o, P).map((e) => `${utc(o, e.t)}Z ${e.inn} IN / ${e.out} OUT`)].join('\n'); };
+const text = (o) => { const P = plan(o), u = unit(isL()); return [`CREW REST ${setName(o)}`, isL() ? `시각 기준 ${apt()} ${gmt()}` : '시각 기준 UTC', `T/O ${main(o, 0)}${u} (${inZone(o, 0, !isL(), unit(!isL()))}), FLT ${hm(o.ft)}, L/D ${main(o, o.ft)}${u}`, ...P.rows.map((w) => `${w.id} ${hm(w.sum)}: ` + w.rests.map((x) => `${main(o, x[0])}-${main(o, x[1])}${u}`).join(', ')), ...events(o, P).map((e) => `${main(o, e.t)}${u} ${e.inn} IN / ${e.out} OUT`)].join('\n'); };
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset, id = b.id;
+  flush(); // 휠이 멈추기 전에 버튼을 눌러도 보이는 숫자로 계산
   if (d.k) { const v = s[d.k]; setField(d.k, v + +d.d); }
   else if (d.c) edit({ crew: +d.c, opt: 0, me: 0 });
   else if (d.o) edit({ opt: +d.o });
