@@ -149,14 +149,15 @@ const SEATS = [['P1', 'F1'], ['P2', 'F2'], ['P2', 'P3'], ['P3', 'F2'], ['P1', 'F
 // 회사 권장 교대표 5개와 기장님이 지정한 3P 2안, 4P 2안. L/D 구간은 입력값, 나머지는 크루별 휴식이 같아지도록 계산(T/O 구간 최소 30분).
 function plan({ crew, opt, ft, lb }) {
   if (crew === 5) {
-    // 5등분한 시각을 5분 단위로 맞추되, 똑같이 나뉘지 않으면 P1(과 같이 근무하는 F1)이 가장 적게 쉬도록 고름
+    // 5등분한 시각을 5분 단위로 맞추되, 똑같이 나뉘지 않으면 F2가 P2, P3보다 더 쉬고 P1(과 같이 근무하는 F1)이 가장 적게 쉬도록 고름(기장 지정)
     let t, best = Infinity;
     const pick = (c) => {
-      if (c.length < 5) { for (const d of [0, -5, 5]) pick([...c, r5(ft * c.length / 5) + d]); return; }
+      if (c.length < 5) { for (const d of [0, -5, 5, -10, 10]) pick([...c, r5(ft * c.length / 5) + d]); return; }
       const x = [...c, ft], g = [0, 1, 2, 3, 4].map((i) => x[i + 1] - x[i]);
-      if (g.some((y) => Math.abs(y - ft / 5) > 5)) return;
+      if (g.some((y) => Math.abs(y - ft / 5) > 10)) return;
       const sums = NAMES[5].map((id) => g.reduce((n, y, i) => n + (SEATS[i].includes(id) ? 0 : y), 0));
-      const score = (sums[0] - Math.min(...sums)) * 1e4 + (Math.max(...sums) - Math.min(...sums)) * 100 + c.reduce((n, y, i) => n + Math.abs(y - ft * i / 5), 0) / 10;
+      const [p1, p2, p3, , f2] = sums, gap = Math.max(...sums) - Math.min(...sums);
+      const score = (p1 - Math.min(...sums)) * 1e4 + (gap && f2 <= Math.max(p2, p3) ? 1e6 : 0) + gap * 100 + c.reduce((n, y, i) => n + Math.abs(y - ft * i / 5), 0) / 10;
       if (score < best) { best = score; t = x; }
     };
     pick([0]);
@@ -406,7 +407,7 @@ ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.
 <table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
 <div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식' + e.mv}</em></div>`).join('')}</div></div>
-<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : (o.crew === 3 && o.opt === 1 ? '기장 지정 교대 순서입니다.' : '교대 순서는 회사 권장 교대표를 따릅니다.') + ' L/D 구간은 선택한 착륙 전 교대 시각이고, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 똑같이 나뉘지 않으면 P1이 가장 적게 쉽니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. 똑같이 나뉘지 않으면 P2, P3가 F2보다 적게 쉬고 P1이 가장 적게 쉽니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : (o.crew === 3 && o.opt === 1 ? '기장 지정 교대 순서입니다.' : '교대 순서는 회사 권장 교대표를 따릅니다.') + ' L/D 구간은 선택한 착륙 전 교대 시각이고, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 똑같이 나뉘지 않으면 P1이 가장 적게 쉽니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
 // 결과 화면을 그대로 그림으로 옮긴다: 화면 요소의 실제 위치, 색, 글꼴을 읽어 캔버스에 그림
 function shot() {
@@ -482,6 +483,17 @@ try { if (!sessionStorage.getItem(KEY)) { if (s.to != null) s.done = null; s.to 
 try { const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
 // 한 번 열어 두면 기기에 저장되어 인터넷 없이도 열림 (sw.js)
 if (location.hostname.endsWith('.github.io') || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+// 홈 화면 앱은 닫지 않으면 예전 화면이 계속 남아 있으므로, 앱으로 돌아올 때 새 버전이 있으면 다시 불러온다. 입력값은 그대로 유지된다.
+if (location.hostname.endsWith('.github.io') || location.hostname === 'localhost') {
+  const mine = [...document.querySelectorAll('style, script')].map((x) => x.textContent);
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !navigator.onLine) return;
+    try {
+      const r = await fetch('index.html', { cache: 'no-cache' }), t = await r.text();
+      if (r.ok && t.includes('<title>CREW REST</title>') && !mine.every((x) => t.includes('>' + x + '</')) && !document.hidden && !document.activeElement?.matches('input')) location.reload();
+    } catch {}
+  });
+}
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => s);
 if (hot?.ready) hot.ready((d) => { load(d); draw(); }); else load(hot?.data);
