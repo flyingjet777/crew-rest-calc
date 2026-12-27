@@ -295,7 +295,7 @@ function draw() {
   $('compute').disabled = !full || !known || over() || !!s.done;
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
   const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
-  $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['Estimated Destination', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
+  $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
   $('msg').hidden = !!s.done; $('air').hidden = !s.done; $('res').hidden = !s.done;
   $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
