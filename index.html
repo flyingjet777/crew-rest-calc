@@ -36,7 +36,8 @@ main{flex:1;min-height:0;display:flex}
 .w{position:relative;width:66px;height:108px;overflow:hidden;cursor:grab;border-radius:8px;background:linear-gradient(#0e1113,#30373d 24%,#566069 50%,#30373d 76%,#0e1113);box-shadow:inset 0 0 0 1px #15181b}
 .w::before{content:"";position:absolute;inset:37px 0;border:solid #ffe14d;border-width:1px 0;opacity:.75}
 .w ul{position:relative;height:100%;margin:0;padding:37px 0;list-style:none;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none}.w ul::-webkit-scrollbar{display:none}
-.w li{height:34px;scroll-snap-align:center;text-align:center;line-height:34px}.w li span{display:block;color:#fff;backface-visibility:hidden}
+.w li{height:34px;scroll-snap-align:center;text-align:center;line-height:34px}.w li span{display:block;color:#b4bdc4;font-weight:500;backface-visibility:hidden}
+.w li .on{color:#fff;font-weight:700}
 .w+b{width:12px;text-align:center}
 .wh i,.wh input{position:absolute;left:0;right:10px;top:37px;height:34px;background:#454c53;border-radius:4px}
 .wh i{display:none;pointer-events:none;place-items:center}.wh i svg{box-sizing:content-box;padding:6px;border-radius:50%;background:#f5a623}.wh.none i{display:grid}.wh.none .w{opacity:.25}
@@ -145,7 +146,7 @@ function plan({ crew, opt, ft, lb }) {
 }
 const setName = (o) => ({ 3: '3P ', 4: '4P ', 5: '5P ' })[o.crew] + (o.opt + 1) + '안';
 
-const F = { lb: ['f2', '착륙 전', 'h:min', 15] };
+const F = { lb: ['f2', '착륙 전', '', 15] };
 for (const k in F) {
   const [box, n, u] = F[k];
   $(box).insertAdjacentHTML('beforeend', `<div class="row"><label for="${k}">${n} <small>${u}</small></label><button data-k="${k}" data-d="-5" aria-label="${n} 5분 줄이기">−</button><span class="val"><input id="${k}" inputmode="numeric" autocomplete="off" maxlength="5" placeholder=" "><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i></span><button data-k="${k}" data-d="5" aria-label="${n} 5분 늘리기">+</button></div>`);
@@ -190,6 +191,7 @@ function curve(w) { // 원통처럼 보이도록 보이는 숫자만 기울임
   for (let i = Math.max(0, c - 4); i <= Math.min(w.ul.children.length - 1, c + 4); i++) {
     const d = i * H - top, a = Math.max(-1.5, Math.min(1.5, d / R)), e = w.ul.children[i].firstChild;
     e.style.transform = `perspective(260px) translateY(${(R * Math.sin(a) - d).toFixed(1)}px) rotateX(${(-a * 57.3).toFixed(1)}deg)`;
+    e.className = Math.abs(d) <= H / 2 ? 'on' : '';
     e.style.opacity = Math.max(0, Math.cos(a) ** 1.6).toFixed(2);
   }
 }
@@ -275,7 +277,7 @@ function draw() {
   const known = has(s), P = known && plan({ ...s, ft: s.ft ?? 630 }), ft = s.ft ?? 630, pc = (x) => (x / ft * 100).toFixed(3);
   zone();
   $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
-  $('ld').innerHTML = [[120, '~ 2:00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
+  $('ld').innerHTML = [[120, '~ 2+00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
   $('opts').innerHTML = [0, 1, 2, 3].map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
   $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['P1', 'P2']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
