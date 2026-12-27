@@ -96,9 +96,9 @@ body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;fl
 const $ = (i) => document.getElementById(i), KEY = 'crewrest1', D = 1440;
 const init = { v: 2, crew: 3, opt: 0, me: 0, ft: 630, to: 330, lb: 120, man: false, uoc: false, tz: 'lcl', done: null, tab: 'in' };
 let s = { ...init };
-// 최대 비행시간(기장님 지정): 3P 13시간, 4P 16시간. UOC를 누르면 1시간 연장. 5P는 미정.
-const BASE = { 3: 780, 4: 960 };
-const limit = (o = s) => (BASE[o.crew] ? BASE[o.crew] + (o.uoc ? 60 : 0) : 1255);
+// 최대 비행시간(기장님 지정): 3P 13시간, 4P 16시간, 5P 17시간. UOC ON이면 1시간 연장.
+const BASE = { 3: 780, 4: 960, 5: 1020 };
+const limit = (o = s) => BASE[o.crew] + (o.uoc ? 60 : 0);
 const over = () => s.ft != null && s.ft > limit();
 const ok = (o) => o && [3, 4, 5].includes(o.crew) && o.opt >= 0 && o.opt < 4 && ['ft', 'to'].every((k) => o[k] == null || Number.isFinite(o[k])) && (o.lb == null || Number.isFinite(o.lb));
 // 교대 순서가 정해진 안: 3P 4개, 4P 3개, 5P 1개. 나머지는 자료를 받을 때까지 미정.
@@ -311,7 +311,7 @@ function draw() {
   $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
   $('ld').innerHTML = [[120, '~ 2+00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
-  $('uoc').hidden = !BASE[s.crew]; $('ldc').hidden = s.crew === 5; // 5P: 최대 시간 미정, 착륙 구간도 5등분에 포함
+  $('ldc').hidden = s.crew === 5; // 5P는 착륙 구간도 5등분에 포함
   $('opts').innerHTML = (s.crew === 5 ? [0] : [0, 1, 2, 3]).map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
   $('seat').innerHTML = NAMES[s.crew].map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
   const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
