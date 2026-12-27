@@ -60,7 +60,7 @@ main{flex:1;min-height:0;display:flex}
 .lane{display:flex;align-items:center;margin-bottom:6px}.lane>button{width:46px;height:62px;text-align:left;font-size:19px;font-weight:700}
 .bar{position:relative;flex:1;height:62px;border-radius:4px;overflow:hidden}
 .bar span{position:absolute;inset-block:0;display:grid;align-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;background:var(--duty);color:var(--dutyink)}
-.bar .r{background:var(--rest);color:var(--restink);font-weight:700}.r b{font-size:17px}
+.bar .mv{border-left:1px solid var(--sub)}.bar .r{background:var(--rest);color:var(--restink);font-weight:700}.r b{font-size:17px}
 .tm{position:relative;height:40px;margin-left:46px;font-size:14px;font-weight:600;color:var(--sub)}.tm span{position:absolute;transform:translateX(-50%)}
 table{width:100%;border-spacing:0;background:var(--panel);border-radius:8px;overflow:clip}
 th,td{text-align:left;vertical-align:top;padding:9px 10px;font-size:17px;font-weight:600;border-bottom:1px solid var(--rule)}
@@ -68,13 +68,13 @@ thead th{font-size:14px;color:var(--sub)}tbody tr:last-child>*{border-bottom:0}.
 #diff{margin:-12px 0 0;font-size:15px}
 h2{font-size:17px;margin:0 0 6px}
 #ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#ev div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;font-weight:600}#ev b{font-size:23px;margin-right:8px}#ev small{display:block;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap}#ev em{display:block;font-style:normal}
+#ev div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;font-weight:600}#ev b{font-size:23px;margin-right:8px}#ev small{display:block;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap}#ev em{display:block;word-break:keep-all;font-style:normal}
 #shot{width:min(94vw,640px);max-height:92vh;padding:16px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);overflow:auto}#shot::backdrop{background:rgba(0,0,0,.6)}#shot p{margin:0 0 12px;font-size:17px;font-weight:600;text-wrap:pretty}#pic{display:block;max-width:100%;max-height:60vh;margin:auto;border:1px solid var(--rule);-webkit-touch-callout:default}#shot button{width:100%;height:48px;margin-top:12px;border-radius:8px;background:var(--rest);color:var(--restink);font-size:18px;font-weight:700}
 footer{font-size:14px;color:var(--sub)}
 #tabs{display:none}
 @media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header{gap:8px;padding:0 2px 0 12px}h1{width:min-content;white-space:normal;line-height:1.05;font-size:17px}#air,#night{width:40px}#air+#night{margin-left:-8px}#h2x{padding-left:8px;gap:9px}#h2x em{font-size:12px;margin-left:4px}#h2x small{font-size:12px}#h2x i{display:none}#in{flex:1}#out{padding:16px}#res{gap:18px}
 body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}}
-@media(max-width:385px){#h2x span:nth-child(2){display:none}}
+@media(max-width:385px){.top strong{font-size:62px}#h2x span:nth-child(2){display:none}}
 </style>
 </head>
 <body data-tab="in">
@@ -83,7 +83,7 @@ body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;fl
 <section id="in" aria-label="입력">
 <div class="card tf"><span>FLT TIME<button id="uoc">UOC OFF</button><small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><ul></ul></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
 <div class="card"><div class="cap">DUTY TYPE</div><div class="seg" id="crew"></div><div class="cap" id="my">DUTY CODE</div><div class="seg" id="seat"></div><div id="opts"></div></div>
-<div class="card"><div class="cap">착륙 전 교대</div><div class="seg" id="ld"></div><div id="f2"></div></div>
+<div class="card" id="ldc"><div class="cap">착륙 전 교대</div><div class="seg" id="ld"></div><div id="f2"></div></div>
 <div class="card" id="f3"><div class="tf"><span>T/O TIME<small id="toe"></small><small id="zone"></small></span><div class="wh"><div class="w" id="th" role="spinbutton" tabindex="0" aria-label="이륙시각, 시"><ul></ul></div><b>:</b><div class="w" id="tm" role="spinbutton" tabindex="0" aria-label="이륙시각, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="to" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="이륙시각 4자리 입력" hidden></div></div><div class="seg" id="tz"><button data-z="lcl">LCL</button><button data-z="utc">UTC</button><button id="treset">RESET</button></div></div>
 <div class="go"><button id="clear">CLEAR</button><button id="compute">COMPUTE</button></div>
 </section>
@@ -101,8 +101,9 @@ const BASE = { 3: 780, 4: 960 };
 const limit = (o = s) => (BASE[o.crew] ? BASE[o.crew] + (o.uoc ? 60 : 0) : 1255);
 const over = () => s.ft != null && s.ft > limit();
 const ok = (o) => o && [3, 4, 5].includes(o.crew) && o.opt >= 0 && o.opt < 4 && ['ft', 'to'].every((k) => o[k] == null || Number.isFinite(o[k])) && (o.lb == null || Number.isFinite(o.lb));
-// 교대 순서가 정해진 안: 3P 4개, 4P 3개. 나머지는 자료를 받을 때까지 미정.
-const HAS = { 3: 4, 4: 3, 5: 0 }, has = (o) => o.opt < HAS[o.crew];
+// 교대 순서가 정해진 안: 3P 4개, 4P 3개, 5P 1개. 나머지는 자료를 받을 때까지 미정.
+const NAMES = { 3: ['P1', 'P2', 'F'], 4: ['P1', 'P2'], 5: ['P1', 'P2', 'P3', 'F1', 'F2'] };
+const HAS = { 3: 4, 4: 3, 5: 1 }, has = (o) => o.opt < HAS[o.crew];
 const load = (o) => {
   if (!ok(o)) return;
   if (o.v !== 2) for (const x of [o, o.done]) if (x?.crew === 3) x.opt = (x.opt + 2) % 4; // 3P 번호가 바뀌기 전 저장값
@@ -122,8 +123,23 @@ const clock = (t) => hm(((t % D) + D) % D, true);
 // 전날/다음 날 표시는 이륙일(각 시간대) 기준
 const plus = (t, base) => { const d = Math.floor(t / D) - Math.floor(base / D); return d > 0 ? '+' + d : ''; };
 
+// 회사 권장 5P 교대표: 비행시간을 5등분, 구간별 좌측석/우측석 근무자 (P1~P3 = 회사 표의 C1~C3)
+const SEATS = [['P1', 'F1'], ['P2', 'F2'], ['P2', 'P3'], ['P3', 'F2'], ['P1', 'F1']];
 // 회사 권장 교대표 5개와 기장님이 지정한 3P 2안, 4P 3안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
 function plan({ crew, opt, ft, lb }) {
+  if (crew === 5) {
+    const t = [0, 1, 2, 3, 4, 5].map((n) => (n === 5 ? ft : r5(ft * n / 5)));
+    const rows = NAMES[5].map((id) => {
+      const segs = [];
+      SEATS.forEach((on, i) => {
+        const k = on.indexOf(id), seat = ['L', 'R'][k] || '', l = segs[segs.length - 1];
+        if (l && l[3] === seat) l[1] = t[i + 1]; else segs.push([t[i], t[i + 1], +(k >= 0), seat]);
+      });
+      const rests = segs.filter((x) => !x[2]).map((x) => [x[0], x[1]]);
+      return { id, segs, rests, sum: rests.reduce((n, x) => n + x[1] - x[0], 0) };
+    });
+    return { tb: t[1], lb: ft - t[4], a: t[1], b: t[4], rows };
+  }
   const share = r5(ft / (crew === 3 ? 3 : 2)) - lb;
   const four = crew === 4 && opt === 2, cut = (n) => r5((ft - lb) * n / 4); // 4P 3안: L/D 앞을 4등분해 번갈아 교대
   const tb = four ? cut(1) : Math.max(30, crew === 4 && opt === 1 ? r5(share / 2) : share);
@@ -136,7 +152,7 @@ function plan({ crew, opt, ft, lb }) {
       [[[a, mid]], c2, [[mid, b]]], // 2안 = 회사 3안에서 P1과 F를 맞바꿈
       [[[q1, q3]], c2, [[a, q1], [q3, b]]], // 3안 = 회사 1안
       [[[a, q1], [q3, b]], c2, [[q1, q3]]] // 4안 = 회사 2안
-    ][opt].map((rests, i) => ({ id: ['P1', 'P2', 'F'][i], rests }));
+    ][opt].map((rests, i) => ({ id: NAMES[3][i], rests }));
   } else if (four) {
     rows = [
       { id: 'P1', rests: [[a, cut(2)], [cut(3), b]] },
@@ -295,8 +311,9 @@ function draw() {
   $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
   $('ld').innerHTML = [[120, '~ 2+00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
-  $('opts').innerHTML = [0, 1, 2, 3].map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
-  $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['P1', 'P2']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
+  $('uoc').hidden = !BASE[s.crew]; $('ldc').hidden = s.crew === 5; // 5P: 최대 시간 미정, 착륙 구간도 5등분에 포함
+  $('opts').innerHTML = (s.crew === 5 ? [0] : [0, 1, 2, 3]).map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
+  $('seat').innerHTML = NAMES[s.crew].map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
   const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
   $('compute').disabled = !full || !known || over() || !!s.done;
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
@@ -313,7 +330,7 @@ function draw() {
 function events(o, P) {
   const cuts = [...new Set(P.rows.flatMap((w) => w.rests.flat()))].filter((x) => x > 0 && x < o.ft).sort((x, y) => x - y);
   const who = (t, n) => P.rows.filter((w) => w.rests.some((x) => x[n] === t)).map((w) => w.id).join(' ');
-  return cuts.map((t) => ({ t, inn: who(t, 1), out: who(t, 0) }));
+  return cuts.map((t) => ({ t, inn: who(t, 1), out: who(t, 0), mv: P.rows.filter((w) => w.segs.some((x, i) => x[0] === t && x[2] && w.segs[i - 1]?.[2])).map((w) => ` · ${w.id} 우측석→좌측석`).join('') }));
 }
 // 결과 시각: 왼쪽에서 고른 기준(LCL 또는 UTC)을 크게, 나머지를 작게 표시
 const inZone = (o, t, lcl, u = '') => { const b = o.to + (lcl ? off() : 0); return clock(b + t) + u + (plus(b + t, b) && ' ' + plus(b + t, b) + '일'); };
@@ -331,12 +348,12 @@ function result(o) {
   const tm = [[0, 0], ...ev.map((e) => { const l = e.t / o.ft * 100; low = !low && l - last < 14; last = l; return [e.t, low ? 18 : 0]; }), [o.ft, !low && 100 - last < 14 ? 18 : 0]];
   $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계${o.ft > BASE[o.crew] ? ' · UOC' : ''}<strong>${hm(M.sum)}</strong></p><div class="win"><em>My Rest Period</em>${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${mark(o)}</b>${free(o) ? '' : `<span>${span2(o, x)}</span>`}`).join('')}${free(o) ? '<span>00:00 이륙 기준</span>' : ''}</div></div>
 <div class="chart"><div class="ph"><span style="width:${pc(P.a)}%">T/O</span><span style="width:${pc(P.b - P.a)}%">CRZ</span><span style="width:${pc(o.ft - P.b)}%">L/D</span></div>
-${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}${(x[1] - x[0]) / o.ft < 0.065 ? '' : `<b${(x[1] - x[0]) / o.ft < 0.11 ? ' style="font-size:13px"' : ''}>${hm(x[1] - x[0])}</b>`}</span>`).join('')}</div></div>`).join('')}
+${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x, i) => `<span class="${!x[2] ? 'r' : w.segs[i - 1]?.[2] ? 'mv' : ''}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? `DUTY${x[3] ? ' ' + x[3] : ''}<br>` : 'REST<br>'}${(x[1] - x[0]) / o.ft < 0.065 ? '' : `<b${(x[1] - x[0]) / o.ft < 0.11 ? ' style="font-size:13px"' : ''}>${hm(x[1] - x[0])}</b>`}</span>`).join('')}</div></div>`).join('')}
 <div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${main(o, t)}</span>`).join('')}</div></div>
 <table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
-<div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식'}</em></div>`).join('')}</div></div>
-<footer>${o.crew === 4 && o.opt === 2 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : '교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+<div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식' + e.mv}</em></div>`).join('')}</div></div>
+<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 2 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : '교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
 // 결과 화면을 그대로 그림으로 옮긴다: 화면 요소의 실제 위치, 색, 글꼴을 읽어 캔버스에 그림
 function shot() {
