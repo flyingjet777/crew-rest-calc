@@ -45,7 +45,7 @@ main{flex:1;min-height:0;display:flex}
 .wh input{width:calc(100% - 10px);text-align:center;color:#1f252a;background:#ffe14d}
 #uoc{display:block;position:relative;margin-top:14px;width:74px;height:26px;border-radius:5px;border:1.5px solid #fff;color:#fff;white-space:nowrap;font-size:14px;font-weight:700;line-height:1}#uoc::before{content:"";position:absolute;inset:-10px -14px}#uoc[aria-pressed=true]{border-color:#ffb02e;background:#ffb02e!important;color:#1f252a!important}#fte:empty{display:none}.tf>span:has(#uoc){position:relative}.tf #fte{position:absolute;left:0;top:100%;width:74px;margin:3px 0 0;text-align:center;white-space:nowrap;line-height:1}#f3{margin-top:auto}#tz{border-top:1px solid var(--line)}#zone{color:#d3d8dc;font-weight:500;white-space:pre-line}
 #f2 .row{border:0}
-#opts small{display:block;font-size:14px;font-weight:500;color:#aeb6bd}#opts [aria-pressed=true] small{color:inherit}#opts button{flex:1;border-radius:6px;min-height:58px;padding:7px 7px 9px;font-size:17px;font-weight:600;text-align:left}
+#opts button{flex:1;border-radius:6px;min-height:58px;padding:7px 7px 9px;font-size:17px;font-weight:600;text-align:left}
 .m{display:block;position:relative;height:6px;margin-top:3px}.m b{position:absolute;top:0;bottom:0;background:currentColor;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
 .go{margin:-4px -14px -14px;padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:10px;flex:none;position:sticky;bottom:-14px;background:var(--side)}.go button{height:54px;border-radius:8px;font-size:20px;font-weight:700}
 #ld button{font-size:17px}#clear{width:96px;background:#f3f5f6;color:#2b3036}#compute{flex:1;background:#f5a623;color:#1f252a}#compute:disabled{background:#9aa1a7;cursor:default}
@@ -101,7 +101,7 @@ const BASE = { 3: 780, 4: 960, 5: 1020 };
 const limit = (o = s) => BASE[o.crew] + (o.uoc ? 60 : 0);
 const over = () => s.ft != null && s.ft > limit();
 const ok = (o) => o && [3, 4, 5].includes(o.crew) && o.opt >= 0 && o.opt < 4 && ['ft', 'to'].every((k) => o[k] == null || Number.isFinite(o[k])) && (o.lb == null || Number.isFinite(o.lb));
-// 교대 순서가 정해진 안: 3P 4개, 4P 3개, 5P 1개. 나머지는 자료를 받을 때까지 미정.
+// 교대 순서가 정해진 안: 3P 4개, 4P 3개, 5P 1개.
 const NAMES = { 3: ['P1', 'P2', 'F'], 4: ['P1', 'P2'], 5: ['P1', 'P2', 'P3', 'F1', 'F2'] };
 const HAS = { 3: 4, 4: 3, 5: 1 }, has = (o) => o.opt < HAS[o.crew];
 const load = (o) => {
@@ -112,6 +112,7 @@ const load = (o) => {
   }
   s = { ...init };
   for (const k of ['crew', 'opt', 'me', 'ft', 'to', 'tab']) if (o[k] !== undefined) s[k] = o[k];
+  if (!has(s)) s.opt = 0;
   if (o.tz === 'utc') s.tz = 'utc';
   s.uoc = !!o.uoc;
   if (o.lb != null) { s.lb = o.lb; s.man = o.man ?? ![120, 90].includes(o.lb); }
@@ -177,7 +178,6 @@ function plan({ crew, opt, ft, lb }) {
   }
   return { tb, lb, a, b, rows };
 }
-const setName = (o) => ({ 3: '3P ', 4: '4P ', 5: '5P ' })[o.crew] + (o.opt + 1) + '안';
 
 const F = { lb: ['f2', '착륙 전', '', 15] };
 for (const k in F) {
@@ -308,22 +308,22 @@ function zone() {
   document.querySelectorAll('#tz button').forEach((b) => { if (b.dataset.z) b.setAttribute('aria-pressed', b.dataset.z === s.tz); });
 }
 function draw() {
-  const known = has(s), P = known && plan({ ...s, ft: s.ft ?? 630 }), ft = s.ft ?? 630, pc = (x) => (x / ft * 100).toFixed(3);
+  const ft = s.ft ?? 630, pc = (x) => (x / ft * 100).toFixed(3);
   zone(); note();
   $('uoc').setAttribute('aria-pressed', s.uoc); $('uoc').textContent = s.uoc ? 'UOC ON' : 'UOC OFF';
   $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
   $('ld').innerHTML = [[120, '~ 2+00'], [90, '~ 1+30'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
   $('ldc').hidden = s.crew === 5; // 5P는 착륙 구간도 5등분에 포함
-  $('opts').innerHTML = (s.crew === 5 ? [0] : [0, 1, 2, 3]).map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
+  $('opts').innerHTML = [0, 1, 2, 3].slice(0, HAS[s.crew]).map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('') + '</button>').join('');
   $('seat').innerHTML = NAMES[s.crew].map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
   const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
-  $('compute').disabled = !full || !known || over() || !!s.done;
+  $('compute').disabled = !full || over() || !!s.done;
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
   const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
   $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
   $('msg').hidden = !!s.done; $('air').hidden = !s.done; $('res').hidden = !s.done;
-  $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
+  $('msg').textContent = over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
   wheels();
@@ -356,7 +356,7 @@ ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.
 <table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
 <div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식' + e.mv}</em></div>`).join('')}</div></div>
-<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : '교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : (o.crew === 3 && o.opt === 1 ? '기장 지정 교대 순서입니다.' : '교대 순서는 회사 권장 교대표를 따릅니다.') + ' L/D 구간은 선택한 착륙 전 교대 시각이고, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
 // 결과 화면을 그대로 그림으로 옮긴다: 화면 요소의 실제 위치, 색, 글꼴을 읽어 캔버스에 그림
 function shot() {
