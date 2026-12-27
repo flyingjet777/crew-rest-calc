@@ -51,6 +51,7 @@ main{flex:1;min-height:0;display:flex}
 .m{display:block;position:relative;height:6px;margin-top:3px}.m b{position:absolute;top:0;bottom:0;background:currentColor;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
 .go{margin:-4px -14px -14px;padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:10px;flex:none;position:sticky;bottom:-14px;background:var(--side)}.go button{height:54px;border-radius:8px;font-size:20px;font-weight:700}
 #ld button{font-size:17px}#clear{width:96px;background:#f3f5f6;color:#2b3036}#compute{flex:1;background:#f5a623;color:#1f252a}#compute:disabled{background:#9aa1a7;cursor:default}
+#in.typing{padding-bottom:100vh}#in.typing .go{position:static}
 #out{flex:1;overflow-y:auto;padding:22px}
 #msg{height:100%;display:grid;place-items:center;text-align:center;font-size:20px;font-weight:600;text-wrap:balance}
 #res{max-width:860px;margin:auto;display:flex;flex-direction:column;gap:24px}
@@ -75,8 +76,8 @@ h2{font-size:17px;margin:0 0 6px}
 footer{font-size:14px;color:var(--sub)}
 #tabs{display:none}
 @media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header{gap:8px;padding:0 2px 0 12px}h1{width:min-content;white-space:normal;line-height:1.05;font-size:17px}#air,#night{width:40px}#air+#night{margin-left:-8px}#h2x{padding-left:8px;gap:9px}#h2x em{font-size:12px;margin-left:4px}#h2x small{font-size:12px}#h2x i{display:none}#in{flex:1}#out{padding:16px}#res{gap:18px}
-body[data-tab=in] #out,body[data-tab=out] #in,#air{display:none}body[data-tab=out] #tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}#tabs button{flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:700}#air2{border-left:1px solid #4b5259}}
-@media(max-width:679px) and (max-height:760px){header{height:50px}#in{gap:6px;padding:6px 14px}.cap{padding:5px 14px 1px}#in .seg button{height:38px}#opts{padding:4px 8px}#opts button{min-height:0;padding:4px 7px 6px}.go{margin:0 -14px -6px;padding:6px 14px;bottom:-6px}.go button{height:48px}}
+body[data-tab=in] #out,body[data-tab=out] #in,#air{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}#tabs button{flex:1;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:700}#tabs #air2{flex:0 0 72px;border-left:1px solid #4b5259}}
+@media(max-width:679px) and (max-height:760px){header{height:46px}#tabs button{height:44px}.tf{overflow:hidden}.w{margin:-7px 0}#uoc{margin-top:6px}#in{gap:5px;padding:5px 14px}.cap{padding:5px 14px 1px}#in .seg button{height:38px}#opts{padding:4px 8px}#opts button{min-height:0;padding:4px 7px 6px}.go{margin:0 -14px -5px;padding:5px 14px;bottom:-5px}.go button{height:44px}}
 @media(max-width:385px){.top strong{font-size:62px}}
 </style>
 </head>
@@ -93,7 +94,7 @@ body[data-tab=in] #out,body[data-tab=out] #in,#air{display:none}body[data-tab=ou
 <section id="out" aria-label="결과"><div id="msg" role="status"></div><div id="res"></div></section>
 </main>
 <dialog id="shot"><p>이미지를 길게 눌러 공유를 고른 뒤 AirDrop을 선택하십시오.</p><img id="pic" alt="결과 화면 이미지"><form method="dialog"><button>닫기</button></form></dialog>
-<nav id="tabs"><button id="home"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 4l10 9M6 11v11h5v-6h4v6h5V11"/></svg>HOME</button><button id="air2" aria-label="결과 화면을 AirDrop으로 공유"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M13 16V3M8.500 7L13 2.500 17.500 7M8.500 11H5v12h16V11h-3.500"/></svg></button></nav>
+<nav id="tabs"><button id="home"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 4l10 9M6 11v11h5v-6h4v6h5V11"/></svg>INPUT</button><button id="goout">RESULT</button><button id="air2" aria-label="결과 화면을 AirDrop으로 공유"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M13 16V3M8.500 7L13 2.500 17.500 7M8.500 11H5v12h16V11h-3.500"/></svg></button></nav>
 <script>
 {
 const $ = (i) => document.getElementById(i), KEY = 'crewrest1', D = 1440;
@@ -132,10 +133,20 @@ const plus = (t, base) => { const d = Math.floor(t / D) - Math.floor(base / D); 
 
 // 회사 권장 5P 교대표: 비행시간을 5등분, 구간별 좌측석/우측석 근무자 (P1~P3 = 회사 표의 C1~C3)
 const SEATS = [['P1', 'F1'], ['P2', 'F2'], ['P2', 'P3'], ['P3', 'F2'], ['P1', 'F1']];
-// 회사 권장 교대표 5개와 기장님이 지정한 3P 2안, 4P 2안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
+// 회사 권장 교대표 5개와 기장님이 지정한 3P 2안, 4P 2안. L/D 구간은 입력값, 나머지는 크루별 휴식이 같아지도록 계산(T/O 구간 최소 30분).
 function plan({ crew, opt, ft, lb }) {
   if (crew === 5) {
-    const t = [0, 1, 2, 3, 4, 5].map((n) => (n === 5 ? ft : r5(ft * n / 5)));
+    // 5등분한 시각을 5분 단위로 맞추되, 똑같이 나뉘지 않으면 P1(과 같이 근무하는 F1)이 가장 적게 쉬도록 고름
+    let t, best = Infinity;
+    const pick = (c) => {
+      if (c.length < 5) { for (const d of [0, -5, 5]) pick([...c, r5(ft * c.length / 5) + d]); return; }
+      const x = [...c, ft], g = [0, 1, 2, 3, 4].map((i) => x[i + 1] - x[i]);
+      if (g.some((y) => Math.abs(y - ft / 5) > 5)) return;
+      const sums = NAMES[5].map((id) => g.reduce((n, y, i) => n + (SEATS[i].includes(id) ? 0 : y), 0));
+      const score = (sums[0] - Math.min(...sums)) * 1e4 + (Math.max(...sums) - Math.min(...sums)) * 100 + c.reduce((n, y, i) => n + Math.abs(y - ft * i / 5), 0) / 10;
+      if (score < best) { best = score; t = x; }
+    };
+    pick([0]);
     const rows = NAMES[5].map((id) => {
       const segs = [];
       SEATS.forEach((on, i) => {
@@ -145,33 +156,43 @@ function plan({ crew, opt, ft, lb }) {
       const rests = segs.filter((x) => !x[2]).map((x) => [x[0], x[1]]);
       return { id, segs, rests, sum: rests.reduce((n, x) => n + x[1] - x[0], 0) };
     });
-    return { tb: t[1], lb: ft - t[4], a: t[1], b: t[4], rows };
+    return { lb: ft - t[4], a: t[1], b: t[4], rows };
   }
-  const share = r5(ft / (crew === 3 ? 3 : 2)) - lb;
-  const four = crew === 4 && opt === 1, cut = (n) => r5((ft - lb) * n / 4); // 4P 2안: L/D 앞을 4등분해 번갈아 교대
-  const tb = four ? cut(1) : Math.max(30, crew === 4 && opt === 2 ? r5(share / 2) : share);
-  const a = tb, b = ft - lb, c = b - a;
-  let rows;
-  if (crew === 3) {
-    const q1 = r5(a + c / 4), q3 = r5(a + c * 3 / 4), mid = r5(a + c / 2), c2 = [[0, a], [b, ft]];
-    rows = [
-      [[[mid, b]], c2, [[a, mid]]], // 1안 = 회사 3안
-      [[[a, mid]], c2, [[mid, b]]], // 2안 = 회사 3안에서 P1과 F를 맞바꿈
-      [[[q1, q3]], c2, [[a, q1], [q3, b]]], // 3안 = 회사 1안
-      [[[a, q1], [q3, b]], c2, [[q1, q3]]] // 4안 = 회사 2안
-    ][opt].map((rests, i) => ({ id: NAMES[3][i], rests }));
-  } else if (four) {
-    rows = [
-      { id: 'P1', rests: [[a, cut(2)], [cut(3), b]] },
-      { id: 'P2', rests: [[0, a], [cut(2), cut(3)], [b, ft]] }
-    ];
-  } else { // 4P: P1 = 회사 표의 TL(T/O, L/D 담당 조), P2 = CR(교대 조)
-    const m = Math.max(0, Math.min(c, ft / 2 - tb - lb)), p = r5(a + (c - m) / 2), q = r5(p + m), two = opt === 2 && q > p; // 1안 = 회사 1안, 3안 = 회사 2안
-    rows = [
-      { id: 'P1', rests: two ? [[a, p], [q, b]] : [[a, b]] },
-      { id: 'P2', rests: two ? [[0, a], [p, q], [b, ft]] : [[0, a], [b, ft]] }
-    ];
+  // 휴식이 똑같이 나뉘지 않으면 P1이 가장 적게 쉰다(기장 지정). 그 안에서 차이가 가장 작은 5분 단위 교대 시각을 고른다.
+  const b = ft - lb, sum = (r) => r.reduce((n, x) => n + Math.max(0, x[1] - x[0]), 0);
+  let rows, a;
+  if (crew === 4 && opt === 1) { // 4P 2안: L/D 앞을 4등분해 번갈아 교대
+    const cut = (n) => r5(b * n / 4);
+    a = cut(1);
+    rows = [[[a, cut(2)], [cut(3), b]], [[0, a], [cut(2), cut(3)], [b, ft]]];
+  } else {
+    const n = crew === 3 ? 3 : 2, share = Math.max(30, ft / n - lb), half = Math.max(30, share / 2);
+    let t, build; // t: 이상적인 교대 시각, build: 교대 시각으로 크루별 휴식을 만듦
+    if (crew === 3) {
+      const c = b - share, p2 = (a) => [[0, a], [b, ft]];
+      [t, build] = [
+        [[share, share + c / 2], (a, m) => [[[m, b]], p2(a), [[a, m]]]], // 1안 = 회사 3안
+        [[share, share + c / 2], (a, m) => [[[a, m]], p2(a), [[m, b]]]], // 2안 = 회사 3안에서 P1과 F를 맞바꿈
+        [[share, share + c / 4, share + c * 3 / 4], (a, p, q) => [[[p, q]], p2(a), [[a, p], [q, b]]]], // 3안 = 회사 1안
+        [[share, share + c / 4, share + c * 3 / 4], (a, p, q) => [[[a, p], [q, b]], p2(a), [[p, q]]]] // 4안 = 회사 2안
+      ][opt];
+    } else { // P1 = 회사 표의 TL(T/O, L/D 담당 조), P2 = CR(교대 조). 1안 = 회사 1안, 3안 = 회사 2안
+      const m = ft / 2 - half - lb, c = b - half;
+      [t, build] = opt === 2 && m >= 5
+        ? [[half, half + (c - m) / 2, half + (c + m) / 2], (a, p, q) => [[[a, p], [q, b]], [[0, a], [p, q], [b, ft]]]]
+        : [[share], (a) => [[[a, b]], [[0, a], [b, ft]]]];
+    }
+    let best = Infinity;
+    const tryAll = (cuts) => {
+      if (cuts.length < t.length) { for (const d of [-10, -5, 0, 5, 10]) tryAll([...cuts, r5(t[cuts.length]) + d]); return; }
+      if (cuts[0] < 30 || cuts.some((x, i) => x <= (cuts[i - 1] ?? 0)) || cuts[cuts.length - 1] >= b) return;
+      const r = build(...cuts), [x, ...o] = r.map(sum);
+      const score = Math.max(0, x - Math.min(...o)) * 1e4 + (Math.max(x, ...o) - Math.min(x, ...o)) * 100 + (o[0] > o[1] ? 10 : 0) + cuts.reduce((n, y, i) => n + Math.abs(y - t[i]), 0) / 10;
+      if (score < best) { best = score; rows = r; a = cuts[0]; }
+    };
+    tryAll([]);
   }
+  rows = rows.map((rests, i) => ({ id: NAMES[crew][i], rests }));
   for (const w of rows) {
     w.rests = w.rests.filter((x) => x[1] > x[0]);
     w.sum = w.rests.reduce((n, x) => n + x[1] - x[0], 0);
@@ -179,7 +200,7 @@ function plan({ crew, opt, ft, lb }) {
     for (const x of w.rests) { if (x[0] > t) w.segs.push([t, x[0], 1]); w.segs.push([x[0], x[1], 0]); t = x[1]; }
     if (t < ft) w.segs.push([t, ft, 1]);
   }
-  return { tb, lb, a, b, rows };
+  return { lb, a, b, rows };
 }
 
 const F = { lb: ['f2', '착륙 전', '', 15] };
@@ -263,7 +284,18 @@ function step(id, d) {
   save(k, id[1] === 'h' ? v * 60 + t % 60 : Math.floor(t / 60) * 60 + v);
   return true;
 }
-function type(k, first = '') { const i = $(k); i.hidden = false; i.value = first || (s[k] == null ? '' : hm(shown(k), true).replace(':', '')); i.focus(); if (!first) i.select(); }
+// 터치 기기에서 숫자를 입력하는 동안 그 칸을 화면 위로 올려 키보드에 가리지 않게 함
+const touch = matchMedia('(any-pointer: coarse)');
+let drop = 0, back = 0; // back: 올리기 전 스크롤 위치
+function lift(i) {
+  clearTimeout(drop); if (!touch.matches) return;
+  const box = $('in'), c = i.closest('.card');
+  if (!box.classList.contains('typing')) { back = box.scrollTop; box.classList.add('typing'); }
+  box.scrollTop += c.getBoundingClientRect().top - box.getBoundingClientRect().top - 10;
+}
+$('in').addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') lift(e.target); });
+$('in').addEventListener('focusout', () => { clearTimeout(drop); drop = setTimeout(() => { if (!$('in').classList.contains('typing')) return; $('in').classList.remove('typing'); $('in').scrollTop = back; scrollTo(0, 0); }, 250); }); // 바로 접으면 누르던 버튼이 움직이므로 잠시 뒤
+function type(k, first = '') { const i = $(k); i.hidden = false; i.value = first || (s[k] == null ? '' : hm(shown(k), true).replace(':', '')); lift(i); i.focus(); if (!first) i.select(); }
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 for (const id of IDS) {
   const el = $(id), ul = el.firstElementChild, k = KEYOF[id], w = W[id] = { el, ul, list: [], sig: '', user: false, hold: false, t: 0 };
@@ -327,11 +359,12 @@ function draw() {
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
   const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
   $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
-  $('msg').hidden = !!s.done; $('air').hidden = !s.done; $('res').hidden = !s.done;
+  $('msg').hidden = !!s.done; $('air').hidden = $('air2').hidden = !s.done; $('res').hidden = !s.done;
   $('msg').textContent = over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
   wheels();
+  $('home').setAttribute('aria-pressed', s.tab === 'in'); $('goout').setAttribute('aria-pressed', s.tab === 'out');
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
 }
 function events(o, P) {
@@ -360,7 +393,7 @@ ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.
 <table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
 <div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식' + e.mv}</em></div>`).join('')}</div></div>
-<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : (o.crew === 3 && o.opt === 1 ? '기장 지정 교대 순서입니다.' : '교대 순서는 회사 권장 교대표를 따릅니다.') + ' L/D 구간은 선택한 착륙 전 교대 시각이고, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+<footer>${o.crew === 5 ? '교대 순서는 회사 권장 5P 교대표를 따르며, 비행시간 전체를 5분 단위로 5등분했습니다. L은 좌측석, R은 우측석입니다.' : o.crew === 4 && o.opt === 1 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : (o.crew === 3 && o.opt === 1 ? '기장 지정 교대 순서입니다.' : '교대 순서는 회사 권장 교대표를 따릅니다.') + ' L/D 구간은 선택한 착륙 전 교대 시각이고, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 똑같이 나뉘지 않으면 P1이 가장 적게 쉽니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
 // 결과 화면을 그대로 그림으로 옮긴다: 화면 요소의 실제 위치, 색, 글꼴을 읽어 캔버스에 그림
 function shot() {
@@ -414,7 +447,7 @@ document.addEventListener('click', (e) => {
   else if (d.c) edit({ crew: +d.c, opt: 0, me: 0 });
   else if (d.o) edit({ opt: +d.o });
   else if (d.s) { s.me = +d.s; draw(); }
-  else if (id === 'home') { s.tab = 'in'; draw(); $('in').scrollTop = 0; }
+  else if (id === 'home' || id === 'goout') { s.tab = id === 'home' ? 'in' : 'out'; draw(); if (s.tab === 'in') $('in').scrollTop = 0; }
   else if (id === 'uoc') { s.uoc = !s.uoc; if (s.done && over()) s.done = null; draw(); }
   else if (id === 'treset') { edit({ to: null }); type('to'); } // 비우고 바로 4자리 입력창을 띄움
   else if (d.z) { s.tz = d.z; draw(); }
