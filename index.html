@@ -18,7 +18,7 @@ button{cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 header{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 6px 0 18px;background:var(--head);color:var(--headink);font-size:22px;font-weight:700;white-space:nowrap}
 h1{font-size:inherit;margin:0}#h2x{display:flex;gap:18px;border-left:1px solid #868e95;padding-left:14px}#h2x span{line-height:1.05}#h2x em{font-style:normal;font-size:14px;font-weight:600;margin-left:5px}#h2x i{font-style:normal}#h2x small{display:block;font-size:13px;font-weight:600;line-height:1.2}
-#night{margin-left:auto;width:48px;height:48px;display:grid;place-items:center}
+#h2x{margin-right:auto}#air,#night{flex:none;width:48px;height:48px;display:grid;place-items:center}#air+#night{margin-left:-10px}
 main{flex:1;min-height:0;display:flex}
 #in{flex:0 0 304px;overflow:hidden auto;display:flex;flex-direction:column;gap:14px;padding:14px;background:var(--side);color:#fff}
 .card{flex:none;background:var(--card);border-radius:10px;overflow:hidden}
@@ -69,16 +69,16 @@ thead th{font-size:14px;color:var(--sub)}tbody tr:last-child>*{border-bottom:0}.
 h2{font-size:17px;margin:0 0 6px}
 #ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #ev div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;font-weight:600}#ev b{font-size:23px;margin-right:8px}#ev small{display:block;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap}#ev em{display:block;font-style:normal}
-#air{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;margin-bottom:12px;border-radius:8px;background:var(--rest);color:var(--restink);font-size:17px;font-weight:700}
 #shot{width:min(94vw,640px);max-height:92vh;padding:16px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);overflow:auto}#shot::backdrop{background:rgba(0,0,0,.6)}#shot p{margin:0 0 12px;font-size:17px;font-weight:600;text-wrap:pretty}#pic{display:block;max-width:100%;max-height:60vh;margin:auto;border:1px solid var(--rule);-webkit-touch-callout:default}#shot button{width:100%;height:48px;margin-top:12px;border-radius:8px;background:var(--rest);color:var(--restink);font-size:18px;font-weight:700}
 footer{font-size:14px;color:var(--sub)}
 #tabs{display:none}
-@media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}h1{width:min-content;white-space:normal;line-height:1.05}#h2x{padding-left:10px;gap:12px}#h2x em{font-size:12px;margin-left:4px}#h2x small{font-size:12px}#h2x i{display:none}#in{flex:1}#out{padding:16px}#res{gap:18px}
+@media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header{gap:8px;padding:0 2px 0 12px}h1{width:min-content;white-space:normal;line-height:1.05;font-size:17px}#air,#night{width:40px}#air+#night{margin-left:-8px}#h2x{padding-left:8px;gap:9px}#h2x em{font-size:12px;margin-left:4px}#h2x small{font-size:12px}#h2x i{display:none}#in{flex:1}#out{padding:16px}#res{gap:18px}
 body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:385px){#h2x span:nth-child(2){display:none}}
 </style>
 </head>
 <body data-tab="in">
-<header><h1>CREW REST</h1><div id="h2x"></div><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
+<header><h1>CREW REST</h1><div id="h2x"></div><button id="air" aria-label="결과 화면을 AirDrop으로 공유" hidden><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M13 16V3M8.500 7L13 2.500 17.500 7M8.500 11H5v12h16V11h-3.500"/></svg></button><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <main>
 <section id="in" aria-label="입력">
 <div class="card tf"><span>FLT TIME<button id="uoc">UOC OFF</button><small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><ul></ul></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
@@ -296,7 +296,7 @@ function draw() {
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
   const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
   $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['Estimated Destination', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
-  $('msg').hidden = !!s.done; $('res').hidden = !s.done;
+  $('msg').hidden = !!s.done; $('air').hidden = !s.done; $('res').hidden = !s.done;
   $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
@@ -323,7 +323,7 @@ function result(o) {
   const sums = P.rows.map((w) => w.sum), diff = Math.max(...sums) - Math.min(...sums);
   let last = 0, low = false;
   const tm = [[0, 0], ...ev.map((e) => { const l = e.t / o.ft * 100; low = !low && l - last < 14; last = l; return [e.t, low ? 18 : 0]; }), [o.ft, !low && 100 - last < 14 ? 18 : 0]];
-  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계${o.ft > BASE[o.crew] ? ' · UOC' : ''}<strong>${hm(M.sum)}</strong></p><div class="win"><button id="air"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11V2M5.500 5L9 1.500 12.500 5M5 8H3v8h12V8h-2"/></svg>AirDrop</button><em>My Rest Period</em>${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${mark(o)}</b>${free(o) ? '' : `<span>${span2(o, x)}</span>`}`).join('')}${free(o) ? '<span>00:00 이륙 기준</span>' : ''}</div></div>
+  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계${o.ft > BASE[o.crew] ? ' · UOC' : ''}<strong>${hm(M.sum)}</strong></p><div class="win"><em>My Rest Period</em>${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${mark(o)}</b>${free(o) ? '' : `<span>${span2(o, x)}</span>`}`).join('')}${free(o) ? '<span>00:00 이륙 기준</span>' : ''}</div></div>
 <div class="chart"><div class="ph"><span style="width:${pc(P.a)}%">T/O</span><span style="width:${pc(P.b - P.a)}%">CRZ</span><span style="width:${pc(o.ft - P.b)}%">L/D</span></div>
 ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}${(x[1] - x[0]) / o.ft < 0.065 ? '' : `<b${(x[1] - x[0]) / o.ft < 0.11 ? ' style="font-size:13px"' : ''}>${hm(x[1] - x[0])}</b>`}</span>`).join('')}</div></div>`).join('')}
 <div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${main(o, t)}</span>`).join('')}</div></div>
@@ -350,7 +350,7 @@ function shot() {
       }
       return;
     }
-    if (n.nodeType !== 1 || n.id === 'air') return;
+    if (n.nodeType !== 1) return;
     const b = n.getBoundingClientRect(), st = getComputedStyle(n); if (!b.width && !b.height) return;
     const x = ox + b.left, y = oy + b.top, rad = parseFloat(st.borderTopLeftRadius) || 0;
     g.save();
