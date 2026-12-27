@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Crew rest 계산기</title>
+<meta name="claude:search" content="비행 중 조종사 휴식시간 계산기. 비행시간, 이륙시각, 3P 또는 4P 교대 패턴을 입력하고 COMPUTE를 누르면 크루별 휴식과 교대 시각을 UTC와 KST로 보여 준다. 왼쪽 입력, 오른쪽 결과의 EFB 스타일 화면. Crew rest calculator, in-flight rest planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--head:light-dark(#d5d9dc,#14181b);--headink:light-dark(#2f373e,#d9dee2);--side:light-dark(#767d84,#0b0d0f);--card:light-dark(#2b3036,#1b2024);--line:light-dark(#4b5259,#3a4248);--bg:light-dark(#e9ecee,#000);--ink:light-dark(#1f252a,#e3e7ea);--sub:light-dark(#3f474e,#a9b3bb);--panel:light-dark(#fff,#14181b);--rule:light-dark(#ccd1d5,#333b41);--duty:light-dark(#c3d3ef,#1f2b3d);--dutyink:light-dark(#20344f,#b4c4dc);--rest:light-dark(#1d4f91,#3f7fd0);--restink:light-dark(#fff,#000);--mine:light-dark(#fff3a8,#3d3710);--sel:#ffe14d;--selink:#1f252a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 'Barlow Semi Condensed','IBM Plex Sans KR',sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #f5a623;outline-offset:-3px}
+[hidden]{display:none!important}
+header{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 6px 0 18px;background:var(--head);color:var(--headink);font-size:22px;font-weight:700;white-space:nowrap}
+h1{font-size:inherit;margin:0}header span{border-left:1px solid #868e95;padding-left:14px}
+#night{margin-left:auto;width:48px;height:48px;display:grid;place-items:center}
+main{flex:1;min-height:0;display:flex}
+#in{flex:0 0 304px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:14px;background:var(--side);color:#fff}
+.card{flex:none;background:var(--card);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;height:54px;padding-left:14px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
+.row label{flex:1;white-space:nowrap}.row small{font-size:15px;font-weight:500;color:#aeb6bd}
+.row button{width:46px;height:52px;font-size:24px;color:#c3cad0}
+.val{position:relative;width:68px}.val input{width:100%;height:44px;text-align:center;font-size:23px;font-weight:700;border-radius:4px}
+.val i{display:none;position:absolute;left:20px;top:8px;width:28px;height:28px;border-radius:50%;background:#f5a623;pointer-events:none;place-items:center}
+.val input:placeholder-shown:not(:focus)+i{display:grid}
+.seg{display:flex}.seg button{flex:1;height:50px;font-size:19px;font-weight:700;line-height:1.15}
+.seg small{display:block;font-size:13px;font-weight:500}
+[aria-pressed=true]{background:var(--sel)!important;color:var(--selink)!important}
+#my,#opts{border-top:1px solid var(--line)}#seat p{margin:0;padding:14px;font-size:15px;color:#d3d8dc}#opts{display:flex;gap:6px;padding:8px}.cap{padding:10px 14px 4px;font-size:15px;color:#d3d8dc}#f2{border-top:1px solid var(--line)}.tf{display:flex;align-items:center;padding-left:14px;font-size:18px;font-weight:600}.tf>span{flex:1}.tf small{display:block;font-size:14px;color:#ffc14d}
+.wh{position:relative;display:flex;align-items:center;padding-right:10px;font-size:26px;font-weight:700}
+.w{width:66px;height:102px;overflow:hidden;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;border-radius:6px}.w div{margin-top:-34px}.w span{display:block;height:34px;line-height:34px;font-size:18px;color:#a3abb2}.w span:nth-child(3){font-size:26px;color:#fff;background:#454c53}
+.wh i,.wh input{position:absolute;left:0;right:10px;top:34px;height:34px;background:#454c53;border-radius:4px}
+.wh i{display:none;pointer-events:none;place-items:center}.wh i svg{box-sizing:content-box;padding:6px;border-radius:50%;background:#f5a623}.wh.none i{display:grid}.wh.none .w{opacity:.25}
+.wh input{width:calc(100% - 10px);text-align:center;color:#1f252a;background:#ffe14d}
+#f3{margin-top:auto}#tz{border-top:1px solid var(--line)}#zone{color:#d3d8dc;font-weight:500;white-space:pre-line}
+#f2 .row{border:0}
+#opts small{display:block;font-size:14px;font-weight:500;color:#aeb6bd}#opts [aria-pressed=true] small{color:inherit}#opts button{flex:1;border-radius:6px;min-height:58px;padding:7px 7px 9px;font-size:17px;font-weight:600;text-align:left}
+.m{display:block;position:relative;height:6px;margin-top:3px}.m b{position:absolute;top:0;bottom:0;background:currentColor;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
+.go{margin:-4px -14px -14px;padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:10px;flex:none;position:sticky;bottom:-14px;background:var(--side)}.go button{height:54px;border-radius:8px;font-size:20px;font-weight:700}
+#ld button{font-size:17px}#clear{width:96px;background:#f3f5f6;color:#2b3036}#compute{flex:1;background:#f5a623;color:#1f252a}#compute:disabled{background:#9aa1a7;cursor:default}
+#out{flex:1;overflow-y:auto;padding:22px}
+#msg{height:100%;display:grid;place-items:center;text-align:center;font-size:20px;font-weight:600;text-wrap:balance}
+#res{max-width:860px;margin:auto;display:flex;flex-direction:column;gap:24px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.top p{margin:0;font-size:17px;font-weight:600}.top strong{display:block;font-size:clamp(76px,13vw,120px);line-height:.95;letter-spacing:-.02em}
+.win{text-align:right;line-height:1.2;white-space:nowrap}.win b{display:block;font-size:22px}.win span{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+.chart{padding-right:16px}
+.ph{display:flex;height:26px;margin-left:46px;font-size:14px;font-weight:600;color:var(--sub);text-align:center}.ph span:nth-child(2){border:solid #9aa2a9;border-width:0 1px}
+.lane{display:flex;align-items:center;margin-bottom:6px}.lane>button{width:46px;height:62px;text-align:left;font-size:19px;font-weight:700}
+.bar{position:relative;flex:1;height:62px;border-radius:4px;overflow:hidden}
+.bar span{position:absolute;inset-block:0;display:grid;align-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;background:var(--duty);color:var(--dutyink)}
+.bar .r{background:var(--rest);color:var(--restink);font-weight:700}.r b{font-size:17px}
+.tm{position:relative;height:40px;margin-left:46px;font-size:14px;font-weight:600;color:var(--sub)}.tm span{position:absolute;transform:translateX(-50%)}
+table{width:100%;border-spacing:0;background:var(--panel);border-radius:8px;overflow:clip}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;font-size:17px;font-weight:600;border-bottom:1px solid var(--rule)}
+thead th{font-size:14px;color:var(--sub)}tbody tr:last-child>*{border-bottom:0}.mine>*{background:var(--mine)}
+#diff{margin:-12px 0 0;font-size:15px}
+h2{font-size:17px;margin:0 0 6px}
+#ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#ev div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;font-weight:600}#ev b{font-size:23px;margin-right:8px}#ev small{display:block;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap}#ev em{display:block;font-style:normal}
+#copy{align-self:flex-start;height:48px;padding:0 18px;border-radius:8px;background:var(--panel);font-weight:600}
+footer{font-size:14px;color:var(--sub)}
+#tabs{display:none}
+@media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header span{padding-left:10px}#in{flex:1}#out{padding:16px}#res{gap:18px}
+body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+</head>
+<body data-tab="in">
+<header><h1>CREW REST</h1><span id="h1x"></span><span id="h2x"></span><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
+<main>
+<section id="in" aria-label="입력">
+<div class="card tf"><span>FLT TIME<small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><div></div></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><div></div></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
+<div class="card"><div class="cap">근무 패턴</div><div class="seg" id="crew"></div><div class="cap" id="my">My Duty</div><div class="seg" id="seat"></div><div id="opts"></div></div>
+<div class="card"><div class="cap">착륙 전 교대</div><div class="seg" id="ld"></div><div id="f2"></div></div>
+<div class="card" id="f3"><div class="tf"><span>T/O TIME<small id="toe"></small><small id="zone"></small></span><div class="wh"><div class="w" id="th" role="spinbutton" tabindex="0" aria-label="이륙시각, 시"><div></div></div><b>:</b><div class="w" id="tm" role="spinbutton" tabindex="0" aria-label="이륙시각, 분"><div></div></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="to" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="이륙시각 4자리 입력" hidden></div></div><div class="seg" id="tz"><button data-z="lcl">LCL</button><button data-z="utc">UTC</button><button data-z="now">NOW</button></div></div>
+<div class="go"><button id="clear">CLEAR</button><button id="compute">COMPUTE</button></div>
+</section>
+<section id="out" aria-label="결과"><div id="msg" role="status"></div><div id="res"></div></section>
+</main>
+<nav class="seg" id="tabs"><button data-t="in">입력</button><button data-t="out">결과</button></nav>
+<script>
+{
+const $ = (i) => document.getElementById(i), KEY = 'crewrest1', D = 1440;
+const init = { v: 2, crew: 3, opt: 0, me: 0, ft: 630, to: 330, lb: 120, man: false, tz: 'lcl', done: null, tab: 'in' };
+let s = { ...init };
+const ok = (o) => o && [3, 4, 5].includes(o.crew) && o.opt >= 0 && o.opt < 4 && ['ft', 'to'].every((k) => o[k] == null || Number.isFinite(o[k])) && (o.lb == null || Number.isFinite(o.lb));
+// 회사 자료에 교대 순서가 있는 안: 3P 4개, 4P 2개. 나머지는 자료를 받을 때까지 미정.
+const HAS = { 3: 4, 4: 2, 5: 0 }, has = (o) => o.opt < HAS[o.crew];
+const load = (o) => {
+  if (!ok(o)) return;
+  if (o.v !== 2) for (const x of [o, o.done]) if (x?.crew === 3) x.opt = (x.opt + 2) % 4; // 3P 번호가 바뀌기 전 저장값
+  s = { ...init };
+  for (const k of ['crew', 'opt', 'me', 'ft', 'to', 'tab']) if (o[k] !== undefined) s[k] = o[k];
+  if (o.tz === 'utc') s.tz = 'utc';
+  if (o.lb != null) { s.lb = o.lb; s.man = o.man ?? ![120, 90].includes(o.lb); }
+  const d = o.done;
+  if (ok(d) && has(d) && d.ft != null && d.to != null && d.lb != null && d.tb === undefined) s.done = d;
+  else s.tab = 'in';
+};
+
+const r5 = (x) => Math.round(x / 5) * 5;
+const hm = (m, pad) => String(Math.floor(m / 60)).padStart(pad ? 2 : 1, '0') + ':' + String(m % 60).padStart(2, '0');
+const clock = (t) => hm(((t % D) + D) % D, true);
+// 전날/다음 날 표시는 이륙일(UTC 또는 KST) 기준
+const plus = (t, base) => { const d = Math.floor(t / D) - Math.floor(base / D); return d > 0 ? '+' + d : ''; };
+
+// 회사 권장 교대표 5개와 기장님이 지정한 3P 2안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
+function plan({ crew, opt, ft, lb }) {
+  const share = r5(ft / (crew === 3 ? 3 : 2)) - lb;
+  const tb = Math.max(30, crew === 4 && opt === 1 ? r5(share / 2) : share);
+  const a = tb, b = ft - lb, c = b - a;
+  let rows;
+  if (crew === 3) {
+    const q1 = r5(a + c / 4), q3 = r5(a + c * 3 / 4), mid = r5(a + c / 2), c2 = [[0, a], [b, ft]];
+    rows = [
+      [[[mid, b]], c2, [[a, mid]]], // 1안 = 회사 3안
+      [[[a, mid]], c2, [[mid, b]]], // 2안 = 회사 3안에서 P1과 F를 맞바꿈
+      [[[q1, q3]], c2, [[a, q1], [q3, b]]], // 3안 = 회사 1안
+      [[[a, q1], [q3, b]], c2, [[q1, q3]]] // 4안 = 회사 2안
+    ][opt].map((rests, i) => ({ id: ['P1', 'P2', 'F'][i], rests }));
+  } else {
+    const m = Math.max(0, Math.min(c, ft / 2 - tb - lb)), p = r5(a + (c - m) / 2), q = r5(p + m), two = opt === 1 && q > p;
+    rows = [
+      { id: 'TL', rests: two ? [[a, p], [q, b]] : [[a, b]] },
+      { id: 'CR', rests: two ? [[0, a], [p, q], [b, ft]] : [[0, a], [b, ft]] }
+    ];
+  }
+  for (const w of rows) {
+    w.rests = w.rests.filter((x) => x[1] > x[0]);
+    w.sum = w.rests.reduce((n, x) => n + x[1] - x[0], 0);
+    w.segs = []; let t = 0;
+    for (const x of w.rests) { if (x[0] > t) w.segs.push([t, x[0], 1]); w.segs.push([x[0], x[1], 0]); t = x[1]; }
+    if (t < ft) w.segs.push([t, ft, 1]);
+  }
+  return { tb, lb, a, b, rows };
+}
+const SEATS = { TL: '이착륙 조', CR: '교대 조' };
+const setName = (o) => ({ 3: '3P ', 4: '4P ', 5: '5P ' })[o.crew] + (o.opt + 1) + '안';
+
+const F = { lb: ['f2', '착륙 전', 'h:min', 15] };
+for (const k in F) {
+  const [box, n, u] = F[k];
+  $(box).insertAdjacentHTML('beforeend', `<div class="row"><label for="${k}">${n} <small>${u}</small></label><button data-k="${k}" data-d="-5" aria-label="${n} 5분 줄이기">−</button><span class="val"><input id="${k}" inputmode="numeric" autocomplete="off" maxlength="5" placeholder=" "><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i></span><button data-k="${k}" data-d="5" aria-label="${n} 5분 늘리기">+</button></div>`);
+}
+const parse = (v, mins) => { const d = v.replace(/\D/g, ''); if (!d) return null; const h = +(d.length < 3 ? d : d.slice(0, -2)), m = d.length < 3 ? 0 : +d.slice(-2); if (mins && d.length < 3 && +d > 23) return +d; return m > 59 || h > 23 ? null : h * 60 + m; };
+const edit = (o) => { s = { ...s, ...o, done: null }; draw(); };
+function setField(k, v) {
+  if (v == null) return draw();
+  if (k === 'to') return edit({ to: (v + D) % D });
+  const ft = s.ft ?? 630, room = ft - 90; // 순항 1시간과 T/O 30분은 남김
+  if (k === 'lb') return edit({ lb: Math.max(15, Math.min(room, v)), man: true });
+  v = Math.max(240, Math.min(1255, v)); // 4:00~20:55
+  edit({ ft: v, lb: Math.min(s.lb, v - 90) });
+}
+// 시각 휠. s.to는 항상 UTC로 보관하고, LCL 표시는 기기 시간대로 환산한다.
+const H = 34, drag = { fh: 0, fm: 0, th: 0, tm: 0 }, KEYOF = { fh: 'ft', fm: 'ft', th: 'to', tm: 'to' };
+const off = () => -new Date().getTimezoneOffset(), shift = () => (s.tz === 'lcl' ? off() : 0);
+const nowUtc = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const shown = (k) => (k === 'ft' ? s.ft ?? 630 : ((s.to ?? 330) + shift() + D) % D);
+const save = (k, v) => setField(k, k === 'ft' ? v : v - shift());
+function at(id, d) {
+  const v = shown(KEYOF[id]), h = Math.floor(v / 60), m = v % 60;
+  if (id === 'fh') return h + d < 4 || h + d > 20 ? null : h + d;
+  if (id === 'th') return (h + d + 24) % 24;
+  if (id === 'tm') return (m + d + 60) % 60;
+  const k = Math.floor(m / 5) * 5; // 직접 입력한 1분 단위 값에서 밀면 가까운 5분 단위로
+  return d === 0 ? m : (k + 5 * (d < 0 && m % 5 ? d + 1 : d) + 60) % 60;
+}
+function wheels() {
+  for (const id in drag) {
+    const w = $(id), box = w.firstElementChild, none = s[KEYOF[id]] == null;
+    w.parentNode.classList.toggle('none', none);
+    if (!box.firstChild) box.innerHTML = '<span></span>'.repeat(5); // 누르는 중에 요소가 바뀌면 탭이 사라지므로 글자만 교체
+    [...box.children].forEach((e, i) => { const v = at(id, i - 2); e.textContent = v == null ? '' : String(v).padStart(2, '0'); });
+    box.style.transform = `translateY(${drag[id]}px)`;
+    w.setAttribute('aria-valuenow', at(id, 0));
+    w.setAttribute('aria-valuetext', none ? '미입력' : at(id, 0) + (id[1] === 'h' ? '시' : '분'));
+  }
+}
+function step(id, d) {
+  const k = KEYOF[id];
+  if (s[k] == null) { setField(k, k === 'ft' ? init.ft : nowUtc()); return true; }
+  const v = at(id, d), t = shown(k); if (v == null) return false;
+  save(k, id[1] === 'h' ? v * 60 + t % 60 : Math.floor(t / 60) * 60 + v);
+  return true;
+}
+function type(k, first = '') { const i = $(k); i.hidden = false; i.value = first || (s[k] == null ? '' : hm(shown(k), true).replace(':', '')); i.focus(); if (!first) i.select(); }
+for (const id in drag) {
+  const w = $(id), k = KEYOF[id]; let y = null, moved = false, acc = 0;
+  w.addEventListener('pointerdown', (e) => { if (e.button) return; y = e.clientY; moved = false; w.setPointerCapture(e.pointerId); });
+  w.addEventListener('pointermove', (e) => {
+    if (y == null) return;
+    let d = e.clientY - y; if (Math.abs(d) > 5) moved = true; if (!moved) return;
+    while (Math.abs(d) > H / 2 + 1) { const dir = d < 0 ? 1 : -1; if (!step(id, dir)) { d = 0; y = e.clientY; break; } y -= dir * H; d = e.clientY - y; }
+    drag[id] = d; wheels();
+  });
+  const end = () => { if (y == null) return; y = null; drag[id] = 0; wheels(); };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+  w.addEventListener('click', (e) => {
+    if (moved) return;
+    const p = e.clientY - w.getBoundingClientRect().top;
+    if (s[k] == null || (p >= H && p <= 2 * H)) type(k); else step(id, p < H ? -1 : 1);
+  });
+  w.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) >= 40) { step(id, Math.sign(acc)); acc = 0; } }, { passive: false });
+  w.addEventListener('keydown', (e) => {
+    const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (d) { e.preventDefault(); step(id, d); } else if (/^\d$/.test(e.key)) { e.preventDefault(); type(k, e.key); } else if (e.key === 'Enter') { e.preventDefault(); type(k); }
+  });
+}
+for (const k of ['ft', 'to']) {
+  const i = $(k), err = $(k + 'e');
+  const take = () => { const v = parse(i.value), good = v != null && (k === 'to' || (v >= 240 && v <= 1255)); err.textContent = good || !i.value ? '' : k === 'to' ? '00:00–23:59' : '4:00–20:55'; if (good) { i.hidden = true; save(k, v); } return good; };
+  i.addEventListener('input', () => { err.textContent = ''; if (i.value.replace(/\D/g, '').length === 4 && !take()) i.select(); });
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !take()) i.select(); if (e.key === 'Escape') { err.textContent = ''; i.hidden = true; } });
+  i.addEventListener('blur', () => { if (!i.hidden) { take(); err.textContent = ''; i.hidden = true; } });
+}
+function zone() {
+  const o = off(), a = Math.abs(o), z = 'UTC' + (o < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '');
+  let n = ''; try { n = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' '); } catch {}
+  const other = s.to == null ? '' : s.tz === 'lcl' ? '\n= ' + clock(s.to) + 'Z' : '\n= LCL ' + clock(s.to + o);
+  $('zone').textContent = `${n} ${z}${other}`;
+  document.querySelectorAll('#tz button').forEach((b) => { if (b.dataset.z !== 'now') b.setAttribute('aria-pressed', b.dataset.z === s.tz); });
+}
+function draw() {
+  const known = has(s), P = known && plan({ ...s, ft: s.ft ?? 630 }), ft = s.ft ?? 630, pc = (x) => (x / ft * 100).toFixed(3);
+  wheels();
+  zone();
+  $('lb').value = hm(s.lb, true); $('f2').hidden = !s.man;
+  $('ld').innerHTML = [[120, '2시간 전'], [90, '1시간 반 전'], [0, '직접 입력']].map(([v, n]) => `<button id="l${v}" data-l="${v}" aria-pressed="${v ? !s.man && s.lb === v : s.man}">${n}</button>`).join('');
+  $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
+  $('opts').innerHTML = [0, 1, 2, 3].map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
+  $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['TL', 'CR']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}${SEATS[n] ? `<small>${SEATS[n]}</small>` : ''}</button>`).join('');
+  const full = s.ft != null && s.to != null;
+  $('compute').disabled = !full || !known || !!s.done;
+  $('h1x').textContent = setName(s);
+  $('h2x').textContent = full ? clock(s.to) + 'Z · ' + hm(s.ft) : '--:--';
+  $('msg').hidden = !!s.done; $('res').hidden = !s.done;
+  $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : full ? '입력을 확인하고 COMPUTE를 눌러 주십시오' : '모든 항목을 입력해야 계산할 수 있습니다';
+  if (s.done) result(s.done);
+  document.body.dataset.tab = s.tab;
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === s.tab));
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+}
+function events(o, P) {
+  const cuts = [...new Set(P.rows.flatMap((w) => w.rests.flat()))].filter((x) => x > 0 && x < o.ft).sort((x, y) => x - y);
+  const who = (t, n) => P.rows.filter((w) => w.rests.some((x) => x[n] === t)).map((w) => w.id).join(' ');
+  return cuts.map((t) => ({ t, inn: who(t, 1), out: who(t, 0) }));
+}
+const utc = (o, t) => clock(o.to + t);
+const kst = (o, t) => clock(o.to + t + 540) + (plus(o.to + t + 540, o.to + 540) && ' ' + plus(o.to + t + 540, o.to + 540) + '일');
+function result(o) {
+  const P = plan(o), M = P.rows[s.me], pc = (x) => (x / o.ft * 100).toFixed(3), ev = events(o, P);
+  const sums = P.rows.map((w) => w.sum), diff = Math.max(...sums) - Math.min(...sums);
+  let last = 0, low = false;
+  const tm = [[0, 0], ...ev.map((e) => { const l = e.t / o.ft * 100; low = !low && l - last < 14; last = l; return [e.t, low ? 18 : 0]; }), [o.ft, !low && 100 - last < 14 ? 18 : 0]];
+  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계<strong>${hm(M.sum)}</strong></p><div class="win">${M.rests.map((x) => `<b>${utc(o, x[0])}–${utc(o, x[1])}Z</b><span>${kst(o, x[0])}–${kst(o, x[1])} KST</span>`).join('')}</div></div>
+<div class="chart"><div class="ph"><span style="width:${pc(P.a)}%">T/O</span><span style="width:${pc(P.b - P.a)}%">CRZ</span><span style="width:${pc(o.ft - P.b)}%">L/D</span></div>
+${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}<b>${hm(x[1] - x[0])}</b></span>`).join('')}</div></div>`).join('')}
+<div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${utc(o, t)}</span>`).join('')}</div></div>
+<table><thead><tr><th scope="col">CREW</th><th scope="col">REST UTC</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => utc(o, x[0]) + '–' + utc(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
+<p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
+<div><h2>교대 시각</h2><div id="ev">${ev.map((e) => `<div><b>${utc(o, e.t)}Z</b><small>${kst(o, e.t)} KST</small><em>${e.inn} 투입 · ${e.out} 휴식</em></div>`).join('')}<div><b>${utc(o, o.ft)}Z</b><small>${kst(o, o.ft)} KST</small><em>착륙</em></div></div></div>
+<button id="copy">결과 복사</button>
+<footer>교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+}
+const text = (o) => { const P = plan(o); return [`CREW REST ${setName(o)}`, `T/O ${clock(o.to)}Z, FLT ${hm(o.ft)}, L/D ${utc(o, o.ft)}Z`, ...P.rows.map((w) => `${w.id} ${hm(w.sum)}: ` + w.rests.map((x) => `${utc(o, x[0])}-${utc(o, x[1])}Z`).join(', ')), ...events(o, P).map((e) => `${utc(o, e.t)}Z ${e.inn} IN / ${e.out} OUT`)].join('\n'); };
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, id = b.id;
+  if (d.k) { const v = s[d.k]; setField(d.k, v + +d.d); }
+  else if (d.c) edit({ crew: +d.c, opt: 0, me: 0 });
+  else if (d.o) edit({ opt: +d.o });
+  else if (d.s) { s.me = +d.s; draw(); }
+  else if (d.t) { s.tab = d.t; draw(); }
+  else if (d.z === 'now') edit({ to: nowUtc(), tz: 'lcl' });
+  else if (d.z) { s.tz = d.z; draw(); }
+  else if (d.l) edit(+d.l ? { lb: Math.min(+d.l, (s.ft ?? 630) - 90), man: false } : { man: true });
+  else if (id === 'clear') edit({ ft: null, to: null, lb: 120, man: false, tab: 'in' });
+  else if (id === 'compute') { s.done = { crew: s.crew, opt: s.opt, ft: s.ft, to: s.to, lb: s.lb }; s.tab = 'out'; draw(); $('out').scrollTop = 0; }
+  else if (id === 'night') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem(KEY + 't', r.dataset.theme); } catch {} }
+  else if (id === 'copy') navigator.clipboard.writeText(text(s.done)).then(() => { b.textContent = '복사했습니다'; }, () => { b.textContent = '이 기기에서는 복사할 수 없습니다'; });
+  if (b.id && !b.isConnected) $(b.id)?.focus();
+});
+for (const k in F) {
+  $(k).addEventListener('focus', (e) => e.target.select());
+  $(k).addEventListener('change', (e) => setField(k, parse(e.target.value, k === 'lb')));
+  $(k).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+}
+try { load(JSON.parse(localStorage.getItem(KEY))); const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => s);
+if (hot?.ready) hot.ready((d) => { load(d); draw(); }); else load(hot?.data);
+draw();
+}
+</script>
+</body>
+</html>
