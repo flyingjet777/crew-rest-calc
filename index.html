@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;--head:light-dark(#d5d9dc,#14181b);--headink:light-dark(#2f373e,#d9dee2);--side:light-dark(#767d84,#0b0d0f);--card:light-dark(#2b3036,#1b2024);--line:light-dark(#4b5259,#3a4248);--bg:light-dark(#e9ecee,#000);--ink:light-dark(#1f252a,#e3e7ea);--sub:light-dark(#3f474e,#a9b3bb);--panel:light-dark(#fff,#14181b);--rule:light-dark(#ccd1d5,#333b41);--duty:light-dark(#c3d3ef,#1f2b3d);--dutyink:light-dark(#20344f,#b4c4dc);--rest:light-dark(#1d4f91,#3f7fd0);--restink:light-dark(#fff,#000);--mine:light-dark(#fff3a8,#3d3710);--sel:#ffe14d;--selink:#1f252a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;height:100dvh}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 'Barlow Semi Condensed','IBM Plex Sans KR',sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none}
 button{cursor:pointer;touch-action:manipulation}
@@ -75,8 +75,9 @@ h2{font-size:17px;margin:0 0 6px}
 footer{font-size:14px;color:var(--sub)}
 #tabs{display:none}
 @media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header{gap:8px;padding:0 2px 0 12px}h1{width:min-content;white-space:normal;line-height:1.05;font-size:17px}#air,#night{width:40px}#air+#night{margin-left:-8px}#h2x{padding-left:8px;gap:9px}#h2x em{font-size:12px;margin-left:4px}#h2x small{font-size:12px}#h2x i{display:none}#in{flex:1}#out{padding:16px}#res{gap:18px}
-body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}}
-@media(max-width:385px){.top strong{font-size:62px}#h2x span:nth-child(2){display:none}}
+body[data-tab=in] #out,body[data-tab=out] #in,#air{display:none}body[data-tab=out] #tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}#tabs button{flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:700}#air2{border-left:1px solid #4b5259}}
+@media(max-width:679px) and (max-height:760px){header{height:50px}#in{gap:6px;padding:6px 14px}.cap{padding:5px 14px 1px}#in .seg button{height:38px}#opts{padding:4px 8px}#opts button{min-height:0;padding:4px 7px 6px}.go{margin:0 -14px -6px;padding:6px 14px;bottom:-6px}.go button{height:48px}}
+@media(max-width:385px){.top strong{font-size:62px}}
 </style>
 </head>
 <body data-tab="in">
@@ -92,7 +93,7 @@ body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;fl
 <section id="out" aria-label="결과"><div id="msg" role="status"></div><div id="res"></div></section>
 </main>
 <dialog id="shot"><p>이미지를 길게 눌러 공유를 고른 뒤 AirDrop을 선택하십시오.</p><img id="pic" alt="결과 화면 이미지"><form method="dialog"><button>닫기</button></form></dialog>
-<nav class="seg" id="tabs"><button data-t="in">입력</button><button data-t="out">결과</button></nav>
+<nav id="tabs"><button id="home"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 4l10 9M6 11v11h5v-6h4v6h5V11"/></svg>HOME</button><button id="air2" aria-label="결과 화면을 AirDrop으로 공유"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M13 16V3M8.500 7L13 2.500 17.500 7M8.500 11H5v12h16V11h-3.500"/></svg></button></nav>
 <script>
 {
 const $ = (i) => document.getElementById(i), KEY = 'crewrest1', D = 1440;
@@ -302,6 +303,8 @@ for (const k of ['ft', 'to']) {
 }
 // 기기 시간대의 대표 공항 코드. 목록에 없으면 LCL로 표시
 const APT = Object.fromEntries('Asia/Seoul ICN,Asia/Tokyo NRT,Asia/Shanghai PVG,Asia/Hong_Kong HKG,Asia/Taipei TPE,Asia/Manila MNL,Asia/Singapore SIN,Asia/Kuala_Lumpur KUL,Asia/Bangkok BKK,Asia/Ho_Chi_Minh SGN,Asia/Saigon SGN,Asia/Jakarta CGK,Asia/Kolkata DEL,Asia/Calcutta DEL,Asia/Dubai DXB,Asia/Tashkent TAS,Asia/Almaty ALA,Asia/Ulaanbaatar UBN,Australia/Sydney SYD,Australia/Melbourne MEL,Australia/Brisbane BNE,Australia/Perth PER,Pacific/Auckland AKL,Pacific/Honolulu HNL,Pacific/Guam GUM,America/Los_Angeles LAX,America/Vancouver YVR,America/Denver DEN,America/Chicago ORD,America/New_York JFK,America/Toronto YYZ,America/Anchorage ANC,Europe/London LHR,Europe/Paris CDG,Europe/Berlin FRA,Europe/Rome FCO,Europe/Madrid MAD,Europe/Amsterdam AMS,Europe/Zurich ZRH,Europe/Vienna VIE,Europe/Prague PRG,Europe/Istanbul IST'.split(',').map((x) => x.split(' ')));
+const phone = matchMedia('(max-width:679px)'); // 한 화면씩 보이는 폭
+phone.addEventListener('change', () => draw());
 const note = () => { $('fte').textContent = over() ? 'MAX ' + hm(limit()) : ''; };
 const apt = () => { try { return APT[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'LCL'; } catch { return 'LCL'; } };
 const gmt = () => { const o = off(), a = Math.abs(o); return `(${o < 0 ? '−' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''})`; };
@@ -320,7 +323,7 @@ function draw() {
   $('opts').innerHTML = [0, 1, 2, 3].slice(0, HAS[s.crew]).map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('') + '</button>').join('');
   $('seat').innerHTML = NAMES[s.crew].map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
   const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
-  $('compute').disabled = !full || over() || !!s.done;
+  $('compute').disabled = !full || over() || (!!s.done && !phone.matches); // 아이폰은 HOME에서 COMPUTE로 결과에 되돌아감
   // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
   const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? (apt() === 'LCL' ? '' : apt() + ' ') + 'Local<i> Time</i>' : 'UTC';
   $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], ['EST DEST', eta ? `${main(s, s.ft)}<em>${day ? day + '일 ' : ''}(${z})</em>` : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
@@ -329,7 +332,6 @@ function draw() {
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
   wheels();
-  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === s.tab));
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
 }
 function events(o, P) {
@@ -412,7 +414,7 @@ document.addEventListener('click', (e) => {
   else if (d.c) edit({ crew: +d.c, opt: 0, me: 0 });
   else if (d.o) edit({ opt: +d.o });
   else if (d.s) { s.me = +d.s; draw(); }
-  else if (d.t) { s.tab = d.t; draw(); }
+  else if (id === 'home') { s.tab = 'in'; draw(); $('in').scrollTop = 0; }
   else if (id === 'uoc') { s.uoc = !s.uoc; if (s.done && over()) s.done = null; draw(); }
   else if (id === 'treset') { edit({ to: null }); type('to'); } // 비우고 바로 4자리 입력창을 띄움
   else if (d.z) { s.tz = d.z; draw(); }
@@ -420,7 +422,7 @@ document.addEventListener('click', (e) => {
   else if (id === 'clear') edit({ ft: null, to: null, lb: 120, man: false, uoc: false, tab: 'in' });
   else if (id === 'compute' && !over()) { s.done = { crew: s.crew, opt: s.opt, ft: s.ft, to: s.to, lb: s.lb }; s.tab = 'out'; draw(); $('out').scrollTop = 0; }
   else if (id === 'night') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem(KEY + 't', r.dataset.theme); } catch {} }
-  else if (id === 'air') share();
+  else if (id === 'air' || id === 'air2') share();
   if (b.id && !b.isConnected) $(b.id)?.focus();
 });
 for (const k in F) {
@@ -428,7 +430,7 @@ for (const k in F) {
   $(k).addEventListener('change', (e) => setField(k, parse(e.target.value, k === 'lb')));
   $(k).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 }
-try { load(JSON.parse(localStorage.getItem(KEY))); const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
+try { load(JSON.parse(localStorage.getItem(KEY))); s.tab = 'in'; const t = localStorage.getItem(KEY + 't'); if (t) document.documentElement.dataset.theme = t; } catch {}
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => s);
 if (hot?.ready) hot.ready((d) => { load(d); draw(); }); else load(hot?.data);
