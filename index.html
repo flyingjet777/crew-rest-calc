@@ -101,8 +101,8 @@ const BASE = { 3: 780, 4: 960 };
 const limit = (o = s) => (BASE[o.crew] ? BASE[o.crew] + (o.uoc ? 60 : 0) : 1255);
 const over = () => s.ft != null && s.ft > limit();
 const ok = (o) => o && [3, 4, 5].includes(o.crew) && o.opt >= 0 && o.opt < 4 && ['ft', 'to'].every((k) => o[k] == null || Number.isFinite(o[k])) && (o.lb == null || Number.isFinite(o.lb));
-// 회사 자료에 교대 순서가 있는 안: 3P 4개, 4P 2개. 나머지는 자료를 받을 때까지 미정.
-const HAS = { 3: 4, 4: 2, 5: 0 }, has = (o) => o.opt < HAS[o.crew];
+// 교대 순서가 정해진 안: 3P 4개, 4P 3개. 나머지는 자료를 받을 때까지 미정.
+const HAS = { 3: 4, 4: 3, 5: 0 }, has = (o) => o.opt < HAS[o.crew];
 const load = (o) => {
   if (!ok(o)) return;
   if (o.v !== 2) for (const x of [o, o.done]) if (x?.crew === 3) x.opt = (x.opt + 2) % 4; // 3P 번호가 바뀌기 전 저장값
@@ -122,10 +122,11 @@ const clock = (t) => hm(((t % D) + D) % D, true);
 // 전날/다음 날 표시는 이륙일(각 시간대) 기준
 const plus = (t, base) => { const d = Math.floor(t / D) - Math.floor(base / D); return d > 0 ? '+' + d : ''; };
 
-// 회사 권장 교대표 5개와 기장님이 지정한 3P 2안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
+// 회사 권장 교대표 5개와 기장님이 지정한 3P 2안, 4P 3안. L/D 구간은 입력값, T/O 구간은 크루별 휴식이 같아지도록 계산(최소 30분).
 function plan({ crew, opt, ft, lb }) {
   const share = r5(ft / (crew === 3 ? 3 : 2)) - lb;
-  const tb = Math.max(30, crew === 4 && opt === 1 ? r5(share / 2) : share);
+  const four = crew === 4 && opt === 2, cut = (n) => r5((ft - lb) * n / 4); // 4P 3안: L/D 앞을 4등분해 번갈아 교대
+  const tb = four ? cut(1) : Math.max(30, crew === 4 && opt === 1 ? r5(share / 2) : share);
   const a = tb, b = ft - lb, c = b - a;
   let rows;
   if (crew === 3) {
@@ -136,6 +137,11 @@ function plan({ crew, opt, ft, lb }) {
       [[[q1, q3]], c2, [[a, q1], [q3, b]]], // 3안 = 회사 1안
       [[[a, q1], [q3, b]], c2, [[q1, q3]]] // 4안 = 회사 2안
     ][opt].map((rests, i) => ({ id: ['P1', 'P2', 'F'][i], rests }));
+  } else if (four) {
+    rows = [
+      { id: 'P1', rests: [[a, cut(2)], [cut(3), b]] },
+      { id: 'P2', rests: [[0, a], [cut(2), cut(3)], [b, ft]] }
+    ];
   } else { // 4P: P1 = 회사 표의 TL(T/O, L/D 담당 조), P2 = CR(교대 조)
     const m = Math.max(0, Math.min(c, ft / 2 - tb - lb)), p = r5(a + (c - m) / 2), q = r5(p + m), two = opt === 1 && q > p;
     rows = [
@@ -330,7 +336,7 @@ ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.
 <table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
 <div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식'}</em></div>`).join('')}</div></div>
-<footer>교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
+<footer>${o.crew === 4 && o.opt === 2 ? '기장 지정 교대 순서입니다. L/D 구간은 선택한 착륙 전 교대 시각이고, 그 앞은 5분 단위로 4등분했습니다.' : '교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다.'} 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
 // 결과 화면을 그대로 그림으로 옮긴다: 화면 요소의 실제 위치, 색, 글꼴을 읽어 캔버스에 그림
 function shot() {
