@@ -17,7 +17,7 @@ button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #f5a623;outline-offset:-3px}
 [hidden]{display:none!important}
 header{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 6px 0 18px;background:var(--head);color:var(--headink);font-size:22px;font-weight:700;white-space:nowrap}
-h1{font-size:inherit;margin:0}header span{border-left:1px solid #868e95;padding-left:14px}
+h1{font-size:inherit;margin:0}#h2x{display:flex;gap:18px;border-left:1px solid #868e95;padding-left:14px}#h2x span{line-height:1.05}#h2x small{display:block;font-size:13px;font-weight:600;line-height:1.2}
 #night{margin-left:auto;width:48px;height:48px;display:grid;place-items:center}
 main{flex:1;min-height:0;display:flex}
 #in{flex:0 0 304px;overflow:hidden auto;display:flex;flex-direction:column;gap:14px;padding:14px;background:var(--side);color:#fff}
@@ -72,12 +72,12 @@ h2{font-size:17px;margin:0 0 6px}
 #copy{align-self:flex-start;height:48px;padding:0 18px;border-radius:8px;background:var(--panel);font-weight:600}
 footer{font-size:14px;color:var(--sub)}
 #tabs{display:none}
-@media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}header span{padding-left:10px}#in{flex:1}#out{padding:16px}#res{gap:18px}
+@media(max-width:679px){header{font-size:19px;gap:10px;padding-left:14px}#h2x{padding-left:10px;gap:14px}#in{flex:1}#out{padding:16px}#res{gap:18px}
 body[data-tab=in] #out,body[data-tab=out] #in{display:none}#tabs{display:flex;flex:none;background:#2b3036;color:#fff;padding-bottom:env(safe-area-inset-bottom)}}
 </style>
 </head>
 <body data-tab="in">
-<header><h1>CREW REST</h1><span id="h1x"></span><span id="h2x"></span><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
+<header><h1>CREW REST</h1><div id="h2x"></div><button id="night" aria-label="야간 화면 전환"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5M4.5 4.5l3.500 3.500M18 18l3.500 3.500M21.500 4.500L18 8M8 18l-3.500 3.500" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <main>
 <section id="in" aria-label="입력">
 <div class="card tf"><span>FLT TIME<button id="uoc">UOC OFF</button><small id="fte"></small></span><div class="wh"><div class="w" id="fh" role="spinbutton" tabindex="0" aria-label="비행시간, 시"><ul></ul></div><b>:</b><div class="w" id="fm" role="spinbutton" tabindex="0" aria-label="비행시간, 분"><ul></ul></div><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#24292e"><path d="M2 14l1-4 7-7 3 3-7 7zM11 2l1-1 3 3-1 1z"/></svg></i><input id="ft" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="비행시간 4자리 입력" hidden></div></div>
@@ -110,7 +110,7 @@ const load = (o) => {
   s.uoc = !!o.uoc;
   if (o.lb != null) { s.lb = o.lb; s.man = o.man ?? ![120, 90].includes(o.lb); }
   const d = o.done;
-  if (ok(d) && has(d) && d.ft != null && d.to != null && d.lb != null && d.tb === undefined && d.ft <= limit({ ...d, uoc: s.uoc })) s.done = d;
+  if (ok(d) && has(d) && d.ft != null && d.lb != null && d.tb === undefined && d.ft <= limit({ ...d, uoc: s.uoc })) s.done = d;
   else s.tab = 'in';
 };
 
@@ -171,7 +171,7 @@ function setField(k, v) {
 const H = 34, IDS = ['fh', 'fm', 'th', 'tm'], KEYOF = { fh: 'ft', fm: 'ft', th: 'to', tm: 'to' };
 const off = () => -new Date().getTimezoneOffset(), shift = () => (s.tz === 'lcl' ? off() : 0);
 const nowUtc = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
-const shown = (k) => (k === 'ft' ? s.ft ?? 630 : ((s.to ?? 330) + shift() + D) % D);
+const shown = (k) => (k === 'ft' ? s.ft ?? 630 : s.to == null ? 0 : (s.to + shift() + D) % D);
 const save = (k, v) => setField(k, k === 'ft' ? v : v - shift());
 const maxH = () => Math.floor(Math.max(limit(), shown('ft')) / 60);
 function at(id, d) {
@@ -290,12 +290,13 @@ function draw() {
   $('crew').innerHTML = [3, 4, 5].map((n) => `<button id="p${n}" data-c="${n}" aria-pressed="${s.crew === n}">${n}P</button>`).join('');
   $('opts').innerHTML = [0, 1, 2, 3].map((i) => `<button id="o${i}" data-o="${i}" aria-pressed="${s.opt === i}">${i + 1}안` + (i >= HAS[s.crew] ? '<small>미정</small>' : plan({ crew: s.crew, opt: i, ft, lb: s.lb }).rows.map((w) => '<span class="m">' + w.segs.map((x) => `<b style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%;opacity:${x[2] ? 0.28 : 1}"></b>`).join('') + '</span>').join('')) + '</button>').join('');
   $('seat').innerHTML = s.crew === 5 ? '<p>5P 인원 구성 미정</p>' : (s.crew === 3 ? ['P1', 'P2', 'F'] : ['P1', 'P2']).map((n, i) => `<button id="s${i}" data-s="${i}" aria-pressed="${s.me === i}">${n}</button>`).join('');
-  const full = s.ft != null && s.to != null;
+  const full = s.ft != null; // T/O TIME이 비어 있으면 00:00 출발로 계산
   $('compute').disabled = !full || !known || over() || !!s.done;
-  $('h1x').textContent = setName(s);
-  $('h2x').textContent = full ? clock(s.to + shift()) + unit(isL()) + ' · ' + hm(s.ft) : '--:--';
+  // 도착 예정 = 이륙 + 비행시간. 왼쪽에서 고른 LCL/UTC 기준이며 도착지 현지시각이 아님
+  const eta = full && !free(s), day = eta && plus(s.to + shift() + s.ft, s.to + shift()), z = isL() ? apt() : 'UTC';
+  $('h2x').innerHTML = [['T/O', s.to == null ? '--:--' : main(s, 0)], ['FLT', full ? hm(s.ft) : '--:--'], [eta ? `ETA ${z}${day ? ' ' + day + '일' : ''}` : 'ETA', eta ? main(s, s.ft) : '--:--']].map(([n, v]) => `<span><small>${n}</small>${v}</span>`).join('');
   $('msg').hidden = !!s.done; $('res').hidden = !s.done;
-  $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : full ? '입력을 확인하고 COMPUTE를 눌러 주십시오' : '모든 항목을 입력해야 계산할 수 있습니다';
+  $('msg').textContent = !known ? setName(s) + '은 교대표 자료가 없어 계산할 수 없습니다' : over() ? `${s.crew}P 최대 비행시간 ${hm(limit())}을 넘었습니다. ${s.uoc ? '' : 'UOC ON으로 바꾸거나 '}FLT TIME을 줄여 주십시오` : !full ? 'FLT TIME을 입력해야 계산할 수 있습니다' : s.to == null ? 'COMPUTE를 누르면 00:00 이륙으로 계산합니다' : '입력을 확인하고 COMPUTE를 눌러 주십시오';
   if (s.done) result(s.done);
   document.body.dataset.tab = s.tab;
   wheels();
@@ -309,26 +310,29 @@ function events(o, P) {
 }
 // 결과 시각: 왼쪽에서 고른 기준(LCL 또는 UTC)을 크게, 나머지를 작게 표시
 const inZone = (o, t, lcl, u = '') => { const b = o.to + (lcl ? off() : 0); return clock(b + t) + u + (plus(b + t, b) && ' ' + plus(b + t, b) + '일'); };
-const main = (o, t) => clock(o.to + shift() + t);
+const free = (o) => o.to == null; // 이륙시각 미입력: 00:00 출발 기준이라 시간대가 없음
+const main = (o, t) => clock(free(o) ? t : o.to + shift() + t);
 const isL = () => s.tz === 'lcl';
 const unit = (l) => (l ? ' ' + apt() : 'Z');
+const mark = (o) => (free(o) ? '' : unit(isL()));
+const also = (o, t) => (free(o) ? '' : `<small>${inZone(o, t, !isL(), unit(!isL()))}</small>`);
 const span2 = (o, x) => `${inZone(o, x[0], !isL())}–${inZone(o, x[1], !isL(), unit(!isL()))}`;
 function result(o) {
   const P = plan(o), M = P.rows[s.me], pc = (x) => (x / o.ft * 100).toFixed(3), ev = events(o, P);
   const sums = P.rows.map((w) => w.sum), diff = Math.max(...sums) - Math.min(...sums);
   let last = 0, low = false;
   const tm = [[0, 0], ...ev.map((e) => { const l = e.t / o.ft * 100; low = !low && l - last < 14; last = l; return [e.t, low ? 18 : 0]; }), [o.ft, !low && 100 - last < 14 ? 18 : 0]];
-  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계${o.ft > BASE[o.crew] ? ' · UOC' : ''}<strong>${hm(M.sum)}</strong></p><div class="win"><em>My Rest Period</em>${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${unit(isL())}</b><span>${span2(o, x)}</span>`).join('')}</div></div>
+  $('res').innerHTML = `<div class="top"><p>${M.id} 휴식 합계${o.ft > BASE[o.crew] ? ' · UOC' : ''}<strong>${hm(M.sum)}</strong></p><div class="win"><em>My Rest Period</em>${M.rests.map((x) => `<b>${main(o, x[0])}–${main(o, x[1])}${mark(o)}</b>${free(o) ? '' : `<span>${span2(o, x)}</span>`}`).join('')}${free(o) ? '<span>00:00 이륙 기준</span>' : ''}</div></div>
 <div class="chart"><div class="ph"><span style="width:${pc(P.a)}%">T/O</span><span style="width:${pc(P.b - P.a)}%">CRZ</span><span style="width:${pc(o.ft - P.b)}%">L/D</span></div>
 ${P.rows.map((w, i) => `<div class="lane"><button data-s="${i}" aria-label="${w.id} 휴식 보기">${w.id}</button><div class="bar">${w.segs.map((x) => `<span class="${x[2] ? '' : 'r'}" style="left:${pc(x[0])}%;width:${pc(x[1] - x[0])}%">${(x[1] - x[0]) / o.ft < 0.11 ? '' : x[2] ? 'DUTY<br>' : 'REST<br>'}${(x[1] - x[0]) / o.ft < 0.065 ? '' : `<b${(x[1] - x[0]) / o.ft < 0.11 ? ' style="font-size:13px"' : ''}>${hm(x[1] - x[0])}</b>`}</span>`).join('')}</div></div>`).join('')}
 <div class="tm">${tm.map(([t, y]) => `<span style="left:${pc(t)}%;top:${y}px">${main(o, t)}</span>`).join('')}</div></div>
-<table><thead><tr><th scope="col">CREW</th><th scope="col">REST ${isL() ? apt() : 'UTC'}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
+<table><thead><tr><th scope="col">CREW</th><th scope="col">${free(o) ? '이륙 후' : 'REST ' + (isL() ? apt() : 'UTC')}</th><th scope="col">REST</th><th scope="col">DUTY</th></tr></thead><tbody>${P.rows.map((w, i) => `<tr class="${i === s.me ? 'mine' : ''}"><th scope="row">${w.id}</th><td>${w.rests.map((x) => main(o, x[0]) + '–' + main(o, x[1])).join('<br>')}</td><td>${hm(w.sum)}</td><td>${hm(o.ft - w.sum)}</td></tr>`).join('')}</tbody></table>
 <p id="diff">크루 간 휴식 차이 <b>${hm(diff)}</b></p>
-<div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${unit(isL())}</b><small>${inZone(o, e.t, !isL(), unit(!isL()))}</small><em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식'}</em></div>`).join('')}</div></div>
+<div><h2>교대 시각</h2><div id="ev">${[{ t: 0, n: '이륙' }, ...ev, { t: o.ft, n: '착륙' }].map((e) => `<div><b>${main(o, e.t)}${mark(o)}</b>${also(o, e.t)}<em>${e.n || e.inn + ' 투입 · ' + e.out + ' 휴식'}</em></div>`).join('')}</div></div>
 <button id="copy">결과 복사</button>
 <footer>교대 순서는 회사 권장 교대표(3P 2안은 기장 지정)를 따르며, L/D 구간은 선택한 착륙 전 교대 시각, 나머지는 휴식이 같아지도록 5분 단위로 나눈 가정입니다. 실제 적용 전 규정과 기장 판단으로 확인하십시오.</footer>`;
 }
-const text = (o) => { const P = plan(o), u = unit(isL()); return [`CREW REST ${setName(o)}${o.ft > BASE[o.crew] ? ' UOC' : ''}`, isL() ? `시각 기준 ${apt()} ${gmt()}` : '시각 기준 UTC', `T/O ${main(o, 0)}${u} (${inZone(o, 0, !isL(), unit(!isL()))}), FLT ${hm(o.ft)}, L/D ${main(o, o.ft)}${u}`, ...P.rows.map((w) => `${w.id} ${hm(w.sum)}: ` + w.rests.map((x) => `${main(o, x[0])}-${main(o, x[1])}${u}`).join(', ')), ...events(o, P).map((e) => `${main(o, e.t)}${u} ${e.inn} IN / ${e.out} OUT`)].join('\n'); };
+const text = (o) => { const P = plan(o), u = mark(o); return [`CREW REST ${setName(o)}${o.ft > BASE[o.crew] ? ' UOC' : ''}`, free(o) ? '시각 기준 00:00 이륙 (T/O TIME 미입력)' : isL() ? `시각 기준 ${apt()} ${gmt()}` : '시각 기준 UTC', `T/O ${main(o, 0)}${u}${free(o) ? '' : ` (${inZone(o, 0, !isL(), unit(!isL()))})`}, FLT ${hm(o.ft)}, L/D ${main(o, o.ft)}${u}`, ...P.rows.map((w) => `${w.id} ${hm(w.sum)}: ` + w.rests.map((x) => `${main(o, x[0])}-${main(o, x[1])}${u}`).join(', ')), ...events(o, P).map((e) => `${main(o, e.t)}${u} ${e.inn} IN / ${e.out} OUT`)].join('\n'); };
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
